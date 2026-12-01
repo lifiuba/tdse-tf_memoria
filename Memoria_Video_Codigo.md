@@ -186,12 +186,12 @@ Los requisitos originales se definieron en la Tabla 2 de [PROPUESTA.md](PROPUEST
 
 | ID | Cambio | Motivo |
 | :---: | :--- | :--- |
-| 1.1 | Se usó solo la NTC por ADC; se descartó la termocupla tipo K con MAX6675 (SPI). | La NTC ya estaba disponible y su rango alcanza para el prototipo. Simplificó el *hardware*. |
-| 1.2 | El potenciómetro se usa solo para la intensidad de la luz interna. | La temperatura y el tiempo se fijan con el menú y con la app; usar la perilla para ambas cosas resultaba confuso. |
+| 1.1 | Se usó solo la NTC por ADC; se descartó la termocupla tipo K con MAX6675 (SPI). | La NTC ya estaba disponible y su rango alcanza para el prototipo. Simplificó el *hardware*. Además de que la termocupla implicaba una respuesta no lineal más compleja para el procesamiento de los datos.|
+| 1.2 | El potenciómetro se usa solo para la intensidad de la luz interna. | La temperatura y el tiempo se fijan con el menú y/o con la app; usar la perilla para ambas cosas resultaba confuso. |
 | 2.1 | Se usó el LCD 16×2 del TP3. | Reutilización del *hardware* y del *driver* ya portado. |
-| 3.1 | Se reemplazó el teclado matricial por 3 botones (ENTER, NEXT, ESC) más el botón de usuario de la placa (B1) como STOP. Se descartó un cuarto botón. | El menú se navega con 3 teclas, igual que en el TP3. La parada también está disponible desde la app. |
-| 4.1 a 4.3 | Los tres LEDs indicadores se unificaron en un LED RGB. | Reutilizar un módulo y código de trabajos prácticos anteriores y simplificar el cableado. [completar: confirmar pines y colores finales] |
-| 5.1 | Los relés se reemplazaron por LEDs (uno por resistencia y uno por el ventilador). | Al calcular las corrientes se comprobó que manejar las bobinas de los relés desde la placa superaba los límites de la hoja de datos. |
+| 3.1 | Se reemplazó el teclado matricial por 3 botones (ENTER, NEXT, ESC) más el botón de usuario de la placa (B1) como STOP. Se descartó un cuarto botón. | El menú se navega con 3 teclas, igual que en el TP3. La parada también está disponible desde la app con el comando "STOP". |
+| 4.1 a 4.3 | Los tres LEDs indicadores se unificaron en un LED RGB. | Reutilizar un módulo y código de trabajos prácticos anteriores y simplificar el cableado. Se determinó color rojo para HEATING, verde para IDLE y azul para SET POINT. |
+| 5.1 | Los relés se reemplazaron por LEDs (uno por resistencia y uno por el ventilador). | Al calcular las corrientes se comprobó que manejar las bobinas de los relés desde la placa superaba los límites de la hoja de datos. Se simplificó al reemplazar por LEDs, los cuáles ya sabíamos utilizar y requieren una entrega de corriente mucho menor. |
 | 8.1 | Se usó la Flash interna en lugar de una EEPROM externa. | Menos conexiones y un periférico menos (se liberó el I2C1). |
 | Nuevo | ESC funciona como STOP en dos pasos durante la cocción: la primera pulsación pide confirmación y la segunda cancela. | Evitar cancelar una cocción por un toque accidental. El STOP de B1 y el de la app siguen siendo inmediatos. |
 
