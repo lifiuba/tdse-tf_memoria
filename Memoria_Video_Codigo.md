@@ -461,15 +461,20 @@ stateDiagram-v2
     MENU --> IDLE: ESC
     MENU --> SET_TEMP: modo manual
     SET_TEMP --> SET_TIME: ENTER
+    SET_TIME --> SET_TEMP: ESC
+    SET_TEMP --> MENU: ESC
+    SEL_RECIPE --> MENU: ESC
     SET_TIME --> PREHEAT: ENTER
     MENU --> SEL_RECIPE: receta
     SEL_RECIPE --> PREHEAT: ENTER
     IDLE --> PREHEAT: START / RUN (app)
+    PREHEAT --> PAUSED: NEXT o PAUSE
     PREHEAT --> COOKING: T ≥ objetivo / bip
     COOKING --> PAUSED: NEXT o PAUSE
     PAUSED --> COOKING: ENTER o START
+    PAUSED --> PREHEAT: ENTER o START (si se pausó precalentando)
     COOKING --> DONE: tiempo = 0 / buzzer repetitivo
-    DONE --> IDLE: ENTER o ESC
+    DONE --> IDLE: ENTER, ESC o STOP
     PREHEAT --> IDLE: STOP
     COOKING --> IDLE: STOP
     PAUSED --> IDLE: STOP
@@ -477,7 +482,7 @@ stateDiagram-v2
     PREHEAT --> FAULT: T ≥ 255 °C, T > objetivo + margen o falla de sensor
     COOKING --> FAULT: T ≥ 255 °C, T > objetivo + margen o falla de sensor
     PAUSED --> FAULT: T ≥ 255 °C, T > objetivo + margen o falla de sensor
-    FAULT --> IDLE: ESC con la causa superada
+    FAULT --> IDLE: ESC o B1 con la causa superada
 ```
 
 <p align="center"><em>Figura 3.3: Statechart del horno. Modo SET_UP: MENU, SET_TEMP, SET_TIME y SEL_RECIPE. Modo NORMAL: IDLE, PREHEAT, COOKING, PAUSED y DONE. Modo FALLA: FAULT, que apaga todas las cargas, activa el buzzer continuo y hace titilar los LEDs. STOP agrupa B1, el comando de la app y ESC confirmado en dos pasos.</em></p>
@@ -489,15 +494,23 @@ Los aspectos principales de su diseño fueron:
 - En `PREHEAT` y `COOKING`, `task_system` le pasa a `task_control` la temperatura objetivo y la fuente de calor; el control decide cuándo encender cada carga.
 - Los dip switches se leen en todo momento, de modo que la fuente de calor puede cambiarse con el horno funcionando.
 - El STOP por ESC se implementó en dos pasos. La primera pulsación muestra "Cancelar coccion / ESC=Si ENTER=No" y abre una ventana de 5 s. Un segundo ESC cancela; ENTER o el vencimiento de la ventana descartan el pedido. El STOP de B1 y el de la app son inmediatos.
-- Los límites se fijaron en el rango de la NTC: temperatura objetivo máxima de 230 °C y paso a FALLA a 255 °C. Los límites, el paso de cada valor en el menú y los valores por defecto se definieron como constantes en `task_system_attribute.h`, de modo que el menú, la validación de `SET` y la carga desde la Flash usan los mismos valores. Durante las pruebas en protoboard los mínimos se bajaron a 20 °C (paso de 5 °C) y 1 min (paso de 1 min), para poder recorrer un ciclo completo con la NTC a temperatura ambiente. En la versión final se volvió a los valores normales, que se resumen en la tabla 3.5.
+- Los límites se fijaron en el rango de la NTC: temperatura objetivo máxima de 230 °C y paso a FALLA a 255 °C. Los límites, el paso de cada valor en el menú y los valores por defecto se definieron como constantes en `task_system_attribute.h`, de modo que el menú, la validación de `SET` y la carga desde la Flash usan los mismos valores. Durante las pruebas en protoboard los mínimos se bajaron a 20 °C (paso de 5 °C) y 1 min (paso de 1 min), para poder recorrer un ciclo completo con la NTC a temperatura ambiente. Los valores de la versión probada se resumen en la tabla 3.5.
 - `START` desde la app solo se acepta en reposo o en pausa, y con al menos una resistencia elegida (DIP1 o DIP2). Si no hay ninguna, el horno responde `ERR:NO_HEAT_SOURCE` y el LCD muestra durante 2 s "Sin resistencia / Active DIP 1 o 2".
+- Los comandos `SET` y `RUN` de la app solo se atienden en reposo. Al iniciar una cocción se guarda en la Flash la última configuración usada (requisito 8.2).
+- Si al iniciar la lectura de la NTC no es válida, el sistema pasa directamente a FALLA de sensor.
+- La luz interna se enciende al iniciar la cocción y se apaga al terminar, al cancelar o en FALLA.
+- En DONE el *buzzer* suena de forma intermitente durante un máximo de 30 s; se sale con ENTER, ESC o STOP.
 
 <p align="center"><em>Tabla 3.5: Límites de configuración de la cocción.</em></p>
 
 | Parámetro | Mínimo | Máximo | Paso en el menú | Valor por defecto |
 | :--- | :---: | :---: | :---: | :---: |
-| Temperatura objetivo | 50 °C | 230 °C | 10 °C | 180 °C |
-| Tiempo de cocción | 5 min | 180 min | 5 min | 30 min |
+| Temperatura objetivo | 15 °C | 230 °C | 10 °C | 180 °C |
+| Tiempo de cocción | 1 min | 180 min | 5 min | 30 min |
+
+En el menú, NEXT suma el paso y, al superar el máximo, vuelve al mínimo. Desde la app (`SET`) se acepta cualquier valor dentro del rango, sin importar el paso.
+
+> ⚠️ **Pendiente:** con estos valores el mínimo no es múltiplo del paso, así que desde el menú la temperatura recorre 15, 25, …, 225 °C y nunca llega a 230 °C, y el tiempo recorre 1, 6, …, 176 min. Si se quiere poder elegir el máximo desde el menú, usar un mínimo múltiplo del paso (por ejemplo, 10 °C o 20 °C y 5 min).
 
 #### 3.3.4 Medición de temperatura
 
@@ -515,10 +528,10 @@ Además del control, el sistema tiene dos alarmas de temperatura independientes,
 
 | | Alarma absoluta de seguridad | Alarma relativa al objetivo |
 | :--- | :--- | :--- |
-| Límite | Fijo: 255 °C (`TEMP_SAFETY_MAX_C`). | Variable: objetivo + margen (`SYS_OVER_SP_MARGIN_C`, 5 °C). |
+| Límite | Fijo: 255 °C (`TEMP_SAFETY_MAX_C`). | Variable: objetivo + margen (`SYS_OVER_SP_MARGIN_C`, 3 °C). |
 | Cuándo se vigila | Siempre, aun en reposo. | Solo durante el precalentamiento, la cocción y la pausa. |
 | Confirmación | Inmediata. | La temperatura debe quedar sobre el límite 3 s seguidos (`SYS_OVER_SP_DELAY_MS`). |
-| Liberación | Debajo de 235 °C (histéresis de 20 °C). | Debajo de objetivo + margen − 2 °C (`SYS_OVER_SP_HYST_C`). |
+| Liberación | Debajo de 235 °C (histéresis de 20 °C). | Desde objetivo + 1 °C hacia abajo: margen − 2 °C (`SYS_OVER_SP_HYST_C`). |
 | LCD | `!!   FALLA    !!` / `SOBRETEMPERATURA` | `!!   FALLA    !!` / `TEMP > OBJETIVO` |
 | App | `ALARM:OVERTEMP` | `ALARM:OVER_SP` |
 | Qué detecta | Una situación grave, que nunca debería alcanzarse con el control funcionando. | Que el horno se pasó de lo pedido y no está regulando, por ejemplo por un relé pegado. |
@@ -527,7 +540,7 @@ El límite relativo se calcula con la ecuación (3.3), donde $T_{obj}$ es la tem
 
 $$T_{alarma} = T_{obj} + \Delta T_{margen} \tag{3.3}$$
 
-Por ejemplo, con un objetivo de 180 °C la alarma relativa se dispara a 185 °C, mientras que la absoluta sigue en 255 °C. Si se cambia el objetivo, el límite se recalcula solo.
+Por ejemplo, con un objetivo de 180 °C la alarma relativa se dispara a 183 °C, mientras que la absoluta sigue en 255 °C. Si se cambia el objetivo, el límite se recalcula solo.
 
 La alarma relativa se agregó porque la absoluta llega tarde: si un relé quedara pegado durante una cocción a 100 °C, el horno tendría que superar los 255 °C para que se cortara. Con la alarma relativa, la falla se detecta pocos grados por encima del objetivo. Las dos alarmas llevan al mismo estado FAULT: se apagan todas las cargas, suena el *buzzer* de forma continua y titilan los LEDs. Cuando la causa desaparece, el *buzzer* se calla y el LCD muestra `FALLA superada` / `ESC p/ reset`; si la condición vuelve antes del ESC, la alarma se reactiva. Si mientras está activa la alarma relativa se alcanza el límite absoluto, este la reemplaza, por ser la más grave.
 
@@ -536,7 +549,9 @@ En el diseño se resolvieron dos casos particulares:
 - El retardo de confirmación de 3 s evita que un pico de ruido de la NTC dispare una falsa alarma.
 - La alarma relativa se arma recién cuando la temperatura estuvo al menos una vez por debajo del límite. Así, iniciar una receta de 100 °C con el horno todavía a 200 °C, por una cocción anterior, no genera una falsa alarma.
 
-El margen de 5 °C se eligió para poder probar la alarma en protoboard calentando la NTC. En un horno real, la inercia térmica hace que la temperatura siga subiendo varios grados después de apagar las resistencias, por lo que con 5 °C la alarma podría dispararse sin una falla. Para un producto se recomienda un margen de 10 °C a 15 °C. [completar: valor que queda en la versión entregada]
+El margen de 3 °C se eligió para poder probar la alarma en protoboard calentando la NTC con los dedos. Durante el desarrollo se usó primero un margen de 5 °C. En un horno real, la inercia térmica hace que la temperatura siga subiendo varios grados después de apagar las resistencias, por lo que con un margen tan chico la alarma podría dispararse sin una falla. Para un producto se recomienda un margen de 10 °C a 15 °C.
+
+> ⚠️ **Pendiente:** con el margen de 3 °C, el límite de la alarma coincide con el punto en que el control apaga las resistencias (objetivo + 3 °C, por la histéresis de `task_control`). En el horno real cualquier sobrepaso de más de 3 s dispararía la FALLA. Para la versión entregada conviene un margen mayor que la histéresis del control más el sobrepaso esperado, o aclarar acá que el valor es solo de prueba.
 
 #### 3.3.6 Persistencia en Flash interna
 
@@ -558,7 +573,7 @@ El borrado de una página de Flash detiene el acceso a la memoria durante unos m
 | `PAUSE` | `PAUSE` | `OK:PAUSE` | Pausa la cocción. |
 | `STOP` | `STOP` | `OK:STOP`, `ALARM:CANCELLED` | Parada inmediata. |
 | `RUN:<n>` | `RUN:1` | `OK:RUN` | Ejecuta la receta guardada n (1 a 4). |
-| `REC:<n>,<temp>,<min>[,<modo>]` | `REC:2,200,25,3` | `OK:REC` | Guarda una receta. Modo: 1 superior, 2 inferior, 4 convección (se suman). |
+| `REC:<n>,<temp>,<min>[,<modo>]` | `REC:2,200,25,3` | `OK:REC` | Guarda una receta. Modo: 1 superior, 2 inferior, 4 convección (se suman). El modo se guarda y se muestra en el menú de recetas, pero la fuente de calor activa la siguen fijando los dip switches. |
 
 Con DIP4 activo, el horno además envía la línea de estado cada 1 s y los avisos `ALARM:OVERTEMP`, `ALARM:OVER_SP`, `ALARM:SENSOR`, `INFO:PREHEAT_DONE` e `INFO:DONE`. Como la línea de estado supera los 20 bytes de un paquete BLE, la app la recibe partida y debe reconstruirla hasta el fin de línea.
 
@@ -582,24 +597,26 @@ Además, se dejó un modo de diagnóstico del enlace (`BLE_TEST_ECHO`), que en l
 
 #### 3.3.9 Pantallas del LCD
 
-<p align="center"><em>Tabla 3.8: Pantallas del LCD en cada estado. Los valores numéricos son de ejemplo.</em></p>
+<p align="center"><em>Tabla 3.8: Pantallas del LCD en cada estado. Los valores numéricos son de ejemplo. En el indicador de fuente de calor, S, I y V corresponden a la resistencia superior, la inferior y el ventilador; un guion indica que está apagado.</em></p>
 
 | Estado | Fila 1 | Fila 2 |
 | :--- | :--- | :--- |
+| Bienvenida (al encender, 2 s) | `Horno Inteligent` | `TdSE - Grupo 02` |
 | IDLE | `HORNO   ENT=Menu` | `T: 22C S-- BT` (temperatura, resistencias elegidas y BLE habilitado) |
-| MENU | [completar] | [completar] |
-| SET_TEMP | [completar] | [completar] |
-| SET_TIME | [completar] | [completar] |
-| PREHEAT | `T: 22/ 25C S--` (medida / objetivo) | `Precalentando...` |
-| COOKING | `T: 25/ 25C S--` [confirmar] | `Resta 00:59` |
-| PAUSED | [completar] | [completar] |
+| MENU | `Menu principal` | `> Coccion manual` o `> Recetas` |
+| SET_TEMP | `Temp. objetivo` | `> 180 C` |
+| SET_TIME | `Tiempo coccion` | `> 30 min` |
+| SEL_RECIPE | `Receta 1/4` | `220C  15min S--` (temperatura, tiempo y modo guardados) |
+| PREHEAT | `T: 22/180C SI-` (medida / objetivo y fuente de calor) | `Precalentando...` |
+| COOKING | `T:180/180C SI-` | `Resta 29:59` |
+| PAUSED | `PAUSA  ESC=Cancl` | `Resta 12:34 ENT` |
 | Confirmación de STOP | `Cancelar coccion` | `ESC=Si ENTER=No` |
 | DONE | `COCCION TERMINAD` | `ENTER p/ salir` |
-| FAULT (falla de sensor) | `!! FALLA !!` | `SENSOR DE TEMP.` |
+| FAULT (falla de sensor) | `!!   FALLA    !!` | `SENSOR DE TEMP.` |
 | FAULT (sobretemperatura absoluta) | `!!   FALLA    !!` | `SOBRETEMPERATURA` |
 | FAULT (alarma relativa) | `!!   FALLA    !!` | `TEMP > OBJETIVO` |
 | FAULT superada | `FALLA superada` | `ESC p/ reset` |
-| Cancelación | `COCCION CANCELADA` | — |
+| Cancelación (2 s) | `COCCION` | `CANCELADA` |
 | `START` sin resistencia elegida | `Sin resistencia` | `Active DIP 1 o 2` |
 
 ---
@@ -643,13 +660,15 @@ Antes de contar con el *hardware* armado, la lógica se verificó con una simula
 | Pausa y reanudación | El tiempo se detiene y se reanuda correctamente. | ✅ |
 | ESC en dos pasos | Confirmación, cancelación con ENTER y vencimiento de 5 s. | ✅ |
 | Sobretemperatura absoluta y sensor | Paso a FAULT en reposo y en cocción, liberación con histéresis de 20 °C y salida solo con ESC. | ✅ |
-| Alarma relativa | Disparo a objetivo + 5 °C sostenido 3 s; un pico de 2 s no dispara; liberación con histéresis; reactivación si vuelve a subir antes del ESC. | ✅ |
+| Alarma relativa | Disparo a objetivo + margen sostenido 3 s; un pico de 2 s no dispara; liberación con histéresis; reactivación si vuelve a subir antes del ESC. | ✅ |
 | Arranque con el horno caliente | Iniciar una receta con la temperatura por encima del límite relativo no da falsa alarma; una vez en rango, sí se vigila. | ✅ |
 | Prioridad de alarmas | La absoluta reemplaza a la relativa. | ✅ |
 | Robustez BLE | Los ecos de los propios mensajes y el ruido se ignoran sin responder. | ✅ |
 | Recetas y persistencia | Guardado en Flash simulada y recuperación al reiniciar. | ✅ |
 
-La simulación se compiló con los *sanitizers* de direcciones y de comportamiento indefinido de GCC. En la versión final, con los límites normales, pasaron las 31 verificaciones, sin errores de acceso a memoria.
+La simulación se compiló con los *sanitizers* de direcciones y de comportamiento indefinido de GCC. Con un mínimo de 50 °C y un margen relativo de 5 °C pasaron las 31 verificaciones, sin errores de acceso a memoria.
+
+> ⚠️ **Pendiente:** la simulación se corrió con mínimo de 50 °C y margen de 5 °C. Si se quiere citar el resultado con los valores probados en la placa (15 °C y 3 °C), hay que volver a correrla.
 
 Durante la prueba en la placa se encontró un error que la simulación no detectó: al arrancar, `task_system` pedía encender el LED de reposo antes de que se inicializara `task_actuator`, y la inicialización de esta última borraba ese pedido. El LED de reposo recién se encendía después de la primera cocción. Se corrigió quitando de `task_actuator_init()` el reinicio del evento pendiente, ya que las variables arrancan en cero de todos modos. El caso se verificó leyendo el registro de salida del puerto C (`GPIOC->ODR`, dirección `0x4001100C`) en *Live Expressions*: el bit 8 (PC8, LED de reposo) pasó a valer 1 al arrancar.
 
@@ -676,7 +695,7 @@ La prueba de integración consistió en recorrer los tres casos de uso con todos
 | Cambio de la fuente de calor con los dips durante la cocción | ✅ | ⏳ |
 | Falla de sensor (NTC desconectada), alerta en LCD y app, y salida de FAULT | ✅ | ⏳ |
 | Sobretemperatura simulada con el potenciómetro (`ADC_SIMULATE_TEMP_WITH_POT`) | [completar] | ⏳ |
-| Alarma relativa: `SET:50,5`, `START` y NTC calentada por encima de 55 °C durante 3 s (secador o potenciómetro) | [completar] | ⏳ |
+| Alarma relativa: `SET:20,5`, `START` y NTC calentada por encima de 23 °C durante 3 s | [completar] | ⏳ |
 | Señalización con el *buzzer* en confirmación, fin de cocción y FALLA | ✅ | ⏳ |
 | `START` sin resistencia elegida (respuesta `ERR:NO_HEAT_SOURCE`) | ✅ | ⏳ |
 | Recuperación de la configuración tras un reinicio | ✅ | ⏳ |
