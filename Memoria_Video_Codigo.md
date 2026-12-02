@@ -45,6 +45,7 @@ FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026
     - [2.3.3 Termistor NTC 100 kΩ](#233-termistor-ntc-100-kω)
     - [2.3.4 Módulo Bluetooth HM-10](#234-módulo-bluetooth-hm-10)
     - [2.3.5 Aplicación móvil](#235-aplicación-móvil)
+    - [2.3.6 Buzzer TMB12A03](#236-buzzer-tmb12a03)
 - [Capítulo 3: Diseño e implementación](#capítulo-3-diseño-e-implementación)
   - [3.1 Proceso de desarrollo](#31-proceso-de-desarrollo)
   - [3.2 Diseño de hardware](#32-diseño-de-hardware)
@@ -58,7 +59,7 @@ FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026
     - [3.3.2 Tareas](#332-tareas)
     - [3.3.3 Máquina de estados del sistema](#333-máquina-de-estados-del-sistema)
     - [3.3.4 Medición de temperatura](#334-medición-de-temperatura)
-    - [3.3.5 Control de temperatura](#335-control-de-temperatura)
+    - [3.3.5 Control de temperatura y alarmas](#335-control-de-temperatura-y-alarmas)
     - [3.3.6 Persistencia en Flash interna](#336-persistencia-en-flash-interna)
     - [3.3.7 Comunicación BLE](#337-comunicación-ble)
     - [3.3.8 Fragmentos de código relevantes](#338-fragmentos-de-código-relevantes)
@@ -120,7 +121,7 @@ En el mercado argentino se identificaron dos familias de productos comparables, 
 
 | Producto | Tipo | Características principales | Limitaciones | Enlace |
 | :--- | :--- | :--- | :--- | :---: |
-| Hornos eléctricos digitales *smart* (ej. Yelmo, Smartlife) | Horno completo | Display, selección de resistencias, Wi-Fi/Bluetooth mediante plataformas genéricas (Tuya / Smart Life). |  cerrada y genérica: encendido y temporizado simple, sin recetas por etapas. *Firmware* propietario. | https://www.mercadolibre.com.ar/horno-electrico-empotrable-vondom-wifi-pirolitico-con-pantalla-tft-y-air-fry-60-cm-ultra-capacidad-81l/p/MLA69655801?pdp_filters=item_id%3AMLA3927934242&from=gshop&matt_tool=71996021&matt_word=&matt_source=google&matt_campaign_id=23390548946&matt_ad_group_id=189479917623&matt_match_type=&matt_network=g&matt_device=c&matt_creative=789984784282&matt_keyword=&matt_ad_position=&matt_ad_type=pla&matt_merchant_id=735111307&matt_product_id=MLA69655801-product&matt_product_partition_id=2496332388475&matt_target_id=pla-2496332388475&cq_src=google_ads&cq_cmp=23390548946&cq_net=g&cq_plt=gp&cq_med=pla&gad_source=1&gad_campaignid=23390548946&gbraid=0AAAAAD01zQaw2GGO34bPPOr2cJs1VbXjN&gclid=Cj0KCQiA_bnYBhDcARIsANd3ZIokVT7yxK_Wi1Hdy23C75ZBBUZ8dzTG1Hz9Jt4yub50cghIfJVFr2waAnicEALw_wcB |
+| Hornos eléctricos digitales *smart* (ej. Yelmo, Smartlife) | Horno completo | Display, selección de resistencias, Wi-Fi/Bluetooth mediante plataformas genéricas (Tuya / Smart Life). | App cerrada y genérica: encendido y temporizado simple, sin recetas por etapas. *Firmware* propietario. | https://www.mercadolibre.com.ar/horno-electrico-empotrable-vondom-wifi-pirolitico-con-pantalla-tft-y-air-fry-60-cm-ultra-capacidad-81l/p/MLA69655801?pdp_filters=item_id%3AMLA3927934242&from=gshop&matt_tool=71996021&matt_word=&matt_source=google&matt_campaign_id=23390548946&matt_ad_group_id=189479917623&matt_match_type=&matt_network=g&matt_device=c&matt_creative=789984784282&matt_keyword=&matt_ad_position=&matt_ad_type=pla&matt_merchant_id=735111307&matt_product_id=MLA69655801-product&matt_product_partition_id=2496332388475&matt_target_id=pla-2496332388475&cq_src=google_ads&cq_cmp=23390548946&cq_net=g&cq_plt=gp&cq_med=pla&gad_source=1&gad_campaignid=23390548946&gbraid=0AAAAAD01zQaw2GGO34bPPOr2cJs1VbXjN&gclid=Cj0KCQiA_bnYBhDcARIsANd3ZIokVT7yxK_Wi1Hdy23C75ZBBUZ8dzTG1Hz9Jt4yub50cghIfJVFr2waAnicEALw_wcB |
 | Controladores térmicos con conectividad (ej. Inkbird ITC) | Termostato externo | Lectura de temperatura en el celular y alertas. | No gestionan los actuadores propios de un horno (resistencias independientes, convección, luz). | https://tiendamia.com.ar/p/amz/b01ancb24w/inkbird-controlador-de-temperatura-de-doble-etapa-calefaccion-y-refrigeracion?gad_source=1&gad_campaignid=23217149729&gbraid=0AAAAABKSVqPHVYL3yKMQdeI5kuzB3LK5c&gclid=Cj0KCQiA_bnYBhDcARIsANd3ZIpCV4k9L_3neM48-QUtHiI0GIJFw4RGmXuV4oGH_xTFY5gnPexxdZ8aAgevEALw_wcB|
 | Hornos de ecosistema cerrado (ej. Xiaomi Smart Oven) | Horno completo | Recetas desde la app, control remoto. | Requieren conexión a la nube; sin almacenamiento local de recetas para operar sin internet. Precio elevado. | este lo sacaría |
 
@@ -193,6 +194,7 @@ Los requisitos originales se definieron en la Tabla 2 de [PROPUESTA.md](PROPUEST
 | 4.1 a 4.3 | Los tres LEDs indicadores se unificaron en un LED RGB. | Reutilizar un módulo y código de trabajos prácticos anteriores y simplificar el cableado. Se determinó color rojo para HEATING, verde para IDLE y azul para SET POINT. |
 | 5.1 | Los relés se reemplazaron por LEDs (uno por resistencia y uno por el ventilador). | Al calcular las corrientes se comprobó que manejar las bobinas de los relés desde la placa superaba los límites de la hoja de datos. Se simplificó al reemplazar por LEDs, los cuáles ya sabíamos utilizar y requieren una entrega de corriente mucho menor. |
 | 8.1 | Se usó la Flash interna en lugar de una EEPROM externa. | Menos conexiones y un periférico menos (se liberó el I2C1). |
+| Nuevo | Alarma de temperatura relativa al objetivo, además del límite absoluto de seguridad. | Detectar que el horno se pasó de la temperatura pedida (por ejemplo, por un relé pegado) mucho antes de llegar al límite absoluto de 255 °C (ver subsección 3.3.5). |
 | Nuevo | ESC funciona como STOP en dos pasos durante la cocción: la primera pulsación pide confirmación y la segunda cancela. | Evitar cancelar una cocción por un toque accidental. El STOP de B1 y el de la app siguen siendo inmediatos. |
 
 ### 2.2 Casos de uso
@@ -206,7 +208,7 @@ Los casos de uso se tomaron de la sección 2.2 de [PROPUESTA.md](PROPUESTA.md) y
 | **Disparador** | El usuario quiere iniciar una cocción configurando los parámetros desde el panel frontal. |
 | **Precondiciones** | El sistema está encendido en reposo (`IDLE`) y el sensor de temperatura funciona correctamente. |
 | **Flujo básico** | 1. El usuario elige la fuente de calor con los dip switches (DIP1 superior, DIP2 inferior, DIP3 convección).<br>2. Con ENTER entra al menú y elige el modo manual o una receta.<br>3. Con NEXT ajusta la temperatura objetivo y el tiempo, y confirma cada valor con ENTER.<br>4. El sistema pasa a precalentamiento (`PREHEAT`), enciende los LEDs de las resistencias elegidas y muestra en el LCD la temperatura medida y la objetivo.<br>5. Al alcanzar la temperatura objetivo suena un aviso y comienza la cuenta regresiva (`COOKING`).<br>6. Al terminar el tiempo se apagan las resistencias y el *buzzer* emite un patrón repetitivo (`DONE`). |
-| **Flujos alternativos** | a. Sobretemperatura o sensor abierto/en corto: el sistema apaga todo, pasa a `FAULT`, muestra la alerta en el LCD, hace titilar los LEDs y activa el *buzzer* continuo.<br>b. Cancelación con ESC: el LCD pide confirmación; un segundo ESC cancela y vuelve a reposo, y ENTER o 5 s sin respuesta continúan la cocción.<br>c. Pausa con NEXT: se apagan las resistencias y se detiene el tiempo; ENTER reanuda. |
+| **Flujos alternativos** | a. Sobretemperatura (absoluta, o por encima del objetivo más un margen) o sensor abierto/en corto: el sistema apaga todo, pasa a `FAULT`, muestra la alerta en el LCD, hace titilar los LEDs y activa el *buzzer* continuo.<br>b. Cancelación con ESC: el LCD pide confirmación; un segundo ESC cancela y vuelve a reposo, y ENTER o 5 s sin respuesta continúan la cocción.<br>c. Pausa con NEXT: se apagan las resistencias y se detiene el tiempo; ENTER reanuda. |
 
 <p align="center"><em>Tabla 2.4: Caso de uso 2, control y monitoreo remoto por BLE.</em></p>
 
@@ -259,6 +261,10 @@ Los comandos con parámetros (`SET`, `REC` y `RUN`) se escribieron en el cuadro 
 
 > ⚠️ **Pendiente:** agregar una captura de la terminal durante una cocción como figura 2.1. Si se llega a hacer una app propia (por ejemplo, en MIT App Inventor [8]), describirla acá.
 
+#### 2.3.6 Buzzer TMB12A03
+
+Para la señalización sonora se usó el TMB12A03, un *buzzer* electromagnético activo de 12 mm de diámetro. Al ser activo, tiene el oscilador incorporado y suena con un tono fijo cercano a 2,4 kHz con solo aplicarle tensión continua; no necesita una señal PWM. Su tensión nominal es de 3 V, con un rango de operación de 1,5 V a 5 V, y su consumo máximo es de 30 mA [13]. Como funciona a la tensión de las salidas del microcontrolador, se conectó directamente a un pin GPIO, sin resistencia ni transistor (ver subsección 3.2.3). Con un *buzzer* activo no puede cambiarse la frecuencia, por lo que los distintos avisos se diferenciaron por la duración y el ritmo de los pitidos.
+
 ---
 
 ## Capítulo 3: Diseño e implementación
@@ -279,6 +285,7 @@ El trabajo se desarrolló en etapas, que se resumen en la tabla 3.1. Las entrega
 | 20/11/2026 | Entrega 03: [Informe de Avance](Informe_de_Avance.md) | Primeras pruebas por módulo en protoboard. En ese momento estaban implementados pero sin probar el tiempo restante y la alerta de falla en el LCD (2.4, 2.5); faltaban configurar la melodía y el tono de falla del *buzzer* (6.1, 6.3), el titileo de los LEDs (4.4) y el PWM de la luz (5.2); y los comandos recibidos por BLE todavía no ejecutaban la acción pedida (7.3, 7.4). Ya se habían decidido los LEDs en lugar de relés y el LED RGB. |
 | [completar] | Depuración en protoboard | Se resolvieron fallas del LCD (conexionado), un dip switch que leía siempre activo por un puente olvidado y un error de inicialización del actuador que dejaba apagado el LED de reposo. Los comandos BLE no se ejecutaban por la configuración del fin de línea en la app y por un eco en el enlace que generaba una catarata de respuestas de error; se agregó al *firmware* un modo de diagnóstico y protecciones contra el eco (ver secciones 4.1 y 4.2). Para las pruebas se bajaron los mínimos de temperatura y tiempo. |
 | [completar] | Prueba integral en protoboard | Funcionamiento completo del sistema con todos los periféricos conectados, comandado desde el panel y desde Serial Bluetooth Terminal (ver sección 4.3). |
+| [completar] | Alarma relativa y *buzzer* definitivo | Se agregó la alarma de temperatura relativa al objetivo, se volvió a los límites normales de temperatura y tiempo, y se incorporó el *buzzer* TMB12A03 conectado directamente a PB13, que se probó con resultado correcto. |
 | [completar] | Armado en placa experimental soldada | [completar] |
 | [completar] | Mediciones, video y memoria final | [completar] |
 
@@ -319,7 +326,7 @@ La asignación final se presenta en la tabla 3.2.
 | HM-10 RXD / TXD | USART3 TX / RX (*partial remap*), 9600 bps; RX con *pull-up* | PC10 / PC11 | CN7-1 / CN7-2 |
 | LED resistencia superior / inferior / ventilador | GPIO salida | PC4 / PC5 / PC6 | CN10-34 / CN10-6 / CN10-4 |
 | LEDs de estado IDLE / HEATING / SETPOINT (LED RGB) | GPIO salida | PC8 / PC9 / PB12 | CN10-2 / CN10-1 / CN10-16 |
-| *Buzzer* | GPIO salida | PB13 | CN10-30 |
+| *Buzzer* TMB12A03 | GPIO salida (directo) | PB13 | CN10-30 |
 
 > ⚠️ **Pendiente:** confirmar la tabla contra el `.ioc` final, sobre todo los pines del LED RGB.
 
@@ -329,11 +336,13 @@ El esquema completo se presenta en la figura 3.1. Los criterios de diseño de ca
 
 - Botones y dip switches: se conectaron entre el pin y GND, con la resistencia de *pull-up* interna del micro. Por eso no llevan resistencias externas y son activos en bajo.
 - LEDs: cada uno con una resistencia serie de 330 Ω. [completar: resistencias del LED RGB]
-- *Buzzer*: [completar: modelo y conexión final].
+- *Buzzer*: el TMB12A03 se conectó con su terminal positivo a PB13 y el negativo a GND, sin resistencia ni transistor. La salida en alto (3,3 V) lo hace sonar y en bajo lo apaga, por lo que en `board.h` se definió `BUZZER_ON` como `GPIO_PIN_SET`.
 - NTC: divisor entre 3,3 V y GND con la resistencia fija arriba y la NTC abajo (ver subsección 3.2.4). Nunca se alimentó a 5 V, porque la entrada del ADC no lo tolera.
 - Potenciómetro: entre 3,3 V y GND, con el cursor al ADC.
 - HM-10: conexión cruzada (TXD del módulo al RX del micro y viceversa), alimentado a [completar: 5 V o 3,3 V según el módulo].
 - LCD: alimentado a 5 V, RW a GND y contraste con un *trimpot* de 10 kΩ.
+
+> ⚠️ **Pendiente:** la hoja de datos del TMB12A03 indica hasta 30 mA [13], y el máximo absoluto por pin del STM32F103 es de 25 mA [2]. Medir la corriente real con el *buzzer* sonando y, si se acerca a ese valor, justificarlo o agregar un transistor en la placa definitiva.
 
 <p align="center">
 <img width="90%" alt="esquema_electrico" src="imagenes/memoria/esquema_electrico.png" />
@@ -367,7 +376,7 @@ En la propuesta, las resistencias y el ventilador se iban a manejar con relés. 
 | :--- | :---: | :---: | :---: | :---: |
 | LEDs de cargas (330 Ω) | 3,3 V (GPIO) | [completar] | 3 | [completar] |
 | LED RGB | 3,3 V (GPIO) | [completar] | 1 | [completar] |
-| *Buzzer* | [completar] | [completar] | 1 | [completar] |
+| *Buzzer* TMB12A03 | 3,3 V (GPIO) | 30 (máx. según hoja de datos) [completar: medido] | 1 | [completar] |
 | LCD con *backlight* | 5 V | [completar] | 1 | [completar] |
 | HM-10 | [completar] | [completar] | 1 | [completar] |
 | **Total** | | | | **[completar]** |
@@ -464,9 +473,11 @@ stateDiagram-v2
     PREHEAT --> IDLE: STOP
     COOKING --> IDLE: STOP
     PAUSED --> IDLE: STOP
-    PREHEAT --> FAULT: sobretemperatura o falla de sensor
-    COOKING --> FAULT: sobretemperatura o falla de sensor
-    FAULT --> IDLE: ESC con temperatura segura
+    IDLE --> FAULT: T ≥ 255 °C o falla de sensor
+    PREHEAT --> FAULT: T ≥ 255 °C, T > objetivo + margen o falla de sensor
+    COOKING --> FAULT: T ≥ 255 °C, T > objetivo + margen o falla de sensor
+    PAUSED --> FAULT: T ≥ 255 °C, T > objetivo + margen o falla de sensor
+    FAULT --> IDLE: ESC con la causa superada
 ```
 
 <p align="center"><em>Figura 3.3: Statechart del horno. Modo SET_UP: MENU, SET_TEMP, SET_TIME y SEL_RECIPE. Modo NORMAL: IDLE, PREHEAT, COOKING, PAUSED y DONE. Modo FALLA: FAULT, que apaga todas las cargas, activa el buzzer continuo y hace titilar los LEDs. STOP agrupa B1, el comando de la app y ESC confirmado en dos pasos.</em></p>
@@ -478,8 +489,15 @@ Los aspectos principales de su diseño fueron:
 - En `PREHEAT` y `COOKING`, `task_system` le pasa a `task_control` la temperatura objetivo y la fuente de calor; el control decide cuándo encender cada carga.
 - Los dip switches se leen en todo momento, de modo que la fuente de calor puede cambiarse con el horno funcionando.
 - El STOP por ESC se implementó en dos pasos. La primera pulsación muestra "Cancelar coccion / ESC=Si ENTER=No" y abre una ventana de 5 s. Un segundo ESC cancela; ENTER o el vencimiento de la ventana descartan el pedido. El STOP de B1 y el de la app son inmediatos.
-- Los límites se fijaron en el rango de la NTC: temperatura objetivo máxima de 230 °C y paso a FALLA a 255 °C. Los límites, el paso de cada valor en el menú y los valores por defecto se definieron como constantes en `task_system_attribute.h`, de modo que el menú, la validación de `SET` y la carga desde la Flash usan los mismos valores. En la primera versión los mínimos eran 50 °C (paso de 10 °C) y 5 min (paso de 5 min). Para las pruebas en protoboard se bajaron a 20 °C (paso de 5 °C) y 1 min (paso de 1 min), para poder recorrer un ciclo completo con la NTC a temperatura ambiente. Los valores de la versión entregada son [completar].
+- Los límites se fijaron en el rango de la NTC: temperatura objetivo máxima de 230 °C y paso a FALLA a 255 °C. Los límites, el paso de cada valor en el menú y los valores por defecto se definieron como constantes en `task_system_attribute.h`, de modo que el menú, la validación de `SET` y la carga desde la Flash usan los mismos valores. Durante las pruebas en protoboard los mínimos se bajaron a 20 °C (paso de 5 °C) y 1 min (paso de 1 min), para poder recorrer un ciclo completo con la NTC a temperatura ambiente. En la versión final se volvió a los valores normales, que se resumen en la tabla 3.5.
 - `START` desde la app solo se acepta en reposo o en pausa, y con al menos una resistencia elegida (DIP1 o DIP2). Si no hay ninguna, el horno responde `ERR:NO_HEAT_SOURCE` y el LCD muestra durante 2 s "Sin resistencia / Active DIP 1 o 2".
+
+<p align="center"><em>Tabla 3.5: Límites de configuración de la cocción.</em></p>
+
+| Parámetro | Mínimo | Máximo | Paso en el menú | Valor por defecto |
+| :--- | :---: | :---: | :---: | :---: |
+| Temperatura objetivo | 50 °C | 230 °C | 10 °C | 180 °C |
+| Tiempo de cocción | 5 min | 180 min | 5 min | 30 min |
 
 #### 3.3.4 Medición de temperatura
 
@@ -487,9 +505,38 @@ Los aspectos principales de su diseño fueron:
 
 Para las pruebas sin NTC se agregó la opción `ADC_SIMULATE_TEMP_WITH_POT`, que toma la temperatura del potenciómetro. Sin esa opción, y sin la NTC conectada, el sistema entra en FALLA, que es el comportamiento seguro esperado.
 
-#### 3.3.5 Control de temperatura
+#### 3.3.5 Control de temperatura y alarmas
 
-Se usó un control ON/OFF con histéresis: las resistencias elegidas se encienden cuando la temperatura baja de $T_{obj} - \Delta$ y se apagan cuando supera $T_{obj}$. [completar: valor de Δ y justificación]. Se eligió este control porque las resistencias reales se conmutarían con relés, que no admiten conmutación rápida, y porque la inercia térmica de un horno hace innecesario un PID para el alcance del prototipo.
+Se usó un control ON/OFF con histéresis (`CTRL_HYST_C`, de 3 °C): las resistencias elegidas se encienden cuando la temperatura baja de $T_{obj} - 3\ °C$ y se apagan cuando supera $T_{obj} + 3\ °C$. Entre esos dos valores mantienen el estado en que estaban. Sin la histéresis, el ruido de la NTC (del orden de ±1 °C) haría conmutar las cargas muchas veces por segundo alrededor del objetivo. Se eligió este control porque las resistencias reales se conmutarían con relés, que no admiten conmutación rápida, y porque la inercia térmica de un horno hace innecesario un PID para el alcance del prototipo.
+
+Además del control, el sistema tiene dos alarmas de temperatura independientes, que se comparan en la tabla 3.6.
+
+<p align="center"><em>Tabla 3.6: Alarmas de temperatura.</em></p>
+
+| | Alarma absoluta de seguridad | Alarma relativa al objetivo |
+| :--- | :--- | :--- |
+| Límite | Fijo: 255 °C (`TEMP_SAFETY_MAX_C`). | Variable: objetivo + margen (`SYS_OVER_SP_MARGIN_C`, 5 °C). |
+| Cuándo se vigila | Siempre, aun en reposo. | Solo durante el precalentamiento, la cocción y la pausa. |
+| Confirmación | Inmediata. | La temperatura debe quedar sobre el límite 3 s seguidos (`SYS_OVER_SP_DELAY_MS`). |
+| Liberación | Debajo de 235 °C (histéresis de 20 °C). | Debajo de objetivo + margen − 2 °C (`SYS_OVER_SP_HYST_C`). |
+| LCD | `!!   FALLA    !!` / `SOBRETEMPERATURA` | `!!   FALLA    !!` / `TEMP > OBJETIVO` |
+| App | `ALARM:OVERTEMP` | `ALARM:OVER_SP` |
+| Qué detecta | Una situación grave, que nunca debería alcanzarse con el control funcionando. | Que el horno se pasó de lo pedido y no está regulando, por ejemplo por un relé pegado. |
+
+El límite relativo se calcula con la ecuación (3.3), donde $T_{obj}$ es la temperatura objetivo elegida en el menú, con `SET` desde la app o con una receta:
+
+$$T_{alarma} = T_{obj} + \Delta T_{margen} \tag{3.3}$$
+
+Por ejemplo, con un objetivo de 180 °C la alarma relativa se dispara a 185 °C, mientras que la absoluta sigue en 255 °C. Si se cambia el objetivo, el límite se recalcula solo.
+
+La alarma relativa se agregó porque la absoluta llega tarde: si un relé quedara pegado durante una cocción a 100 °C, el horno tendría que superar los 255 °C para que se cortara. Con la alarma relativa, la falla se detecta pocos grados por encima del objetivo. Las dos alarmas llevan al mismo estado FAULT: se apagan todas las cargas, suena el *buzzer* de forma continua y titilan los LEDs. Cuando la causa desaparece, el *buzzer* se calla y el LCD muestra `FALLA superada` / `ESC p/ reset`; si la condición vuelve antes del ESC, la alarma se reactiva. Si mientras está activa la alarma relativa se alcanza el límite absoluto, este la reemplaza, por ser la más grave.
+
+En el diseño se resolvieron dos casos particulares:
+
+- El retardo de confirmación de 3 s evita que un pico de ruido de la NTC dispare una falsa alarma.
+- La alarma relativa se arma recién cuando la temperatura estuvo al menos una vez por debajo del límite. Así, iniciar una receta de 100 °C con el horno todavía a 200 °C, por una cocción anterior, no genera una falsa alarma.
+
+El margen de 5 °C se eligió para poder probar la alarma en protoboard calentando la NTC. En un horno real, la inercia térmica hace que la temperatura siga subiendo varios grados después de apagar las resistencias, por lo que con 5 °C la alarma podría dispararse sin una falla. Para un producto se recomienda un margen de 10 °C a 15 °C. [completar: valor que queda en la versión entregada]
 
 #### 3.3.6 Persistencia en Flash interna
 
@@ -499,9 +546,9 @@ El borrado de una página de Flash detiene el acceso a la memoria durante unos m
 
 #### 3.3.7 Comunicación BLE
 
-`task_ble` recibe los caracteres por interrupción en un *buffer* y procesa la línea completa al llegar el fin de línea (`\n`). El protocolo es de texto, con los comandos de la tabla 3.5.
+`task_ble` recibe los caracteres por interrupción en un *buffer* y procesa la línea completa al llegar el fin de línea (`\n`). El protocolo es de texto, con los comandos de la tabla 3.7.
 
-<p align="center"><em>Tabla 3.5: Protocolo de comandos entre la app y el horno.</em></p>
+<p align="center"><em>Tabla 3.7: Protocolo de comandos entre la app y el horno.</em></p>
 
 | Comando | Ejemplo | Respuesta | Descripción |
 | :--- | :--- | :--- | :--- |
@@ -513,7 +560,7 @@ El borrado de una página de Flash detiene el acceso a la memoria durante unos m
 | `RUN:<n>` | `RUN:1` | `OK:RUN` | Ejecuta la receta guardada n (1 a 4). |
 | `REC:<n>,<temp>,<min>[,<modo>]` | `REC:2,200,25,3` | `OK:REC` | Guarda una receta. Modo: 1 superior, 2 inferior, 4 convección (se suman). |
 
-Con DIP4 activo, el horno además envía la línea de estado cada 1 s y los avisos `ALARM:OVERTEMP`, `ALARM:SENSOR`, `INFO:PREHEAT_DONE` e `INFO:DONE`. Como la línea de estado supera los 20 bytes de un paquete BLE, la app la recibe partida y debe reconstruirla hasta el fin de línea.
+Con DIP4 activo, el horno además envía la línea de estado cada 1 s y los avisos `ALARM:OVERTEMP`, `ALARM:OVER_SP`, `ALARM:SENSOR`, `INFO:PREHEAT_DONE` e `INFO:DONE`. Como la línea de estado supera los 20 bytes de un paquete BLE, la app la recibe partida y debe reconstruirla hasta el fin de línea.
 
 Los comandos deben terminar en LF y las respuestas del horno terminan en CR+LF. Las respuestas de error son `ERR:CMD` (comando desconocido o mal escrito), `ERR:SET` (parámetros fuera de rango), `ERR:BLE_OFF` (DIP4 abierto) y `ERR:NO_HEAT_SOURCE` (sin resistencia elegida).
 
@@ -535,7 +582,7 @@ Además, se dejó un modo de diagnóstico del enlace (`BLE_TEST_ECHO`), que en l
 
 #### 3.3.9 Pantallas del LCD
 
-<p align="center"><em>Tabla 3.6: Pantallas del LCD en cada estado. Los valores numéricos son de ejemplo.</em></p>
+<p align="center"><em>Tabla 3.8: Pantallas del LCD en cada estado. Los valores numéricos son de ejemplo.</em></p>
 
 | Estado | Fila 1 | Fila 2 |
 | :--- | :--- | :--- |
@@ -549,6 +596,8 @@ Además, se dejó un modo de diagnóstico del enlace (`BLE_TEST_ECHO`), que en l
 | Confirmación de STOP | `Cancelar coccion` | `ESC=Si ENTER=No` |
 | DONE | `COCCION TERMINAD` | `ENTER p/ salir` |
 | FAULT (falla de sensor) | `!! FALLA !!` | `SENSOR DE TEMP.` |
+| FAULT (sobretemperatura absoluta) | `!!   FALLA    !!` | `SOBRETEMPERATURA` |
+| FAULT (alarma relativa) | `!!   FALLA    !!` | `TEMP > OBJETIVO` |
 | FAULT superada | `FALLA superada` | `ESC p/ reset` |
 | Cancelación | `COCCION CANCELADA` | — |
 | `START` sin resistencia elegida | `Sin resistencia` | `Active DIP 1 o 2` |
@@ -569,7 +618,7 @@ Cada módulo se probó primero por separado en protoboard. Los resultados se pre
 | Botones y dips | Lectura con antirrebote y eventos en *Live Expressions*; lectura directa del registro de entrada del puerto C (`GPIOC->IDR`, dirección `0x40011008`). | DIP1 (PC0) leía siempre activo aunque estuviera abierto. La causa era un puente de A5 a GND que se había usado para simular el dip antes de tenerlo; A5 es el mismo pin que PC0. Al quitarlo, los 4 dips leyeron correctamente. | ✅ |
 | NTC | Lectura a temperatura ambiente y calentando el sensor con los dedos. | [completar: lectura obtenida vs. termómetro de referencia] | ✅ |
 | Potenciómetro y PWM | Variación del brillo de la luz interna. | [completar] | ✅ |
-| *Buzzer* | Patrones corto, repetitivo y continuo. | [completar] | [completar] |
+| *Buzzer* TMB12A03 | Patrones corto, repetitivo y continuo. | Conectado directamente a PB13, sonaron correctamente los tres patrones: pitido corto al confirmar o iniciar, intermitente al terminar la cocción y continuo en FALLA. | ✅ |
 | LEDs de cargas y de estado | Encendido según el estado y la fuente de calor. | [completar] | ✅ |
 | HM-10 | Vinculación con Serial Bluetooth Terminal, recepción de la línea de estado y envío de comandos. | La placa transmitía bien (llegaban los `ST:` cada 1 s), pero los comandos no se ejecutaban. Había dos causas: la app no enviaba fin de línea y en el enlace aparecía un eco que generaba unas 20 respuestas `ERR:CMD` por segundo. Con el modo `BLE_TEST_ECHO` se verificó que a PC11 entraban caracteres que nadie había escrito, con el ritmo de los intervalos de conexión BLE (unos 45 ms), lo que ubicó el origen del lado Bluetooth y no en el cableado. Con LF en la app y las protecciones de la subsección 3.3.7, los comandos funcionaron. | ✅ |
 | Alimentación compartida de 5 V | Conexión y desconexión del HM-10 con la placa encendida. | Al desconectar el VCC del módulo con la placa encendida, la caída en la línea de 5 V reiniciaba el LCD, que quedaba mostrando cuadrados hasta un *reset*. Se adoptó como procedimiento conectar y desconectar módulos con la placa apagada. | ✅ |
@@ -593,10 +642,14 @@ Antes de contar con el *hardware* armado, la lógica se verificó con una simula
 | Histéresis | Encendido y apagado de las cargas alrededor del objetivo. | ✅ |
 | Pausa y reanudación | El tiempo se detiene y se reanuda correctamente. | ✅ |
 | ESC en dos pasos | Confirmación, cancelación con ENTER y vencimiento de 5 s. | ✅ |
-| Sobretemperatura y sensor | Paso a FAULT y salida solo con temperatura segura. | ✅ |
+| Sobretemperatura absoluta y sensor | Paso a FAULT en reposo y en cocción, liberación con histéresis de 20 °C y salida solo con ESC. | ✅ |
+| Alarma relativa | Disparo a objetivo + 5 °C sostenido 3 s; un pico de 2 s no dispara; liberación con histéresis; reactivación si vuelve a subir antes del ESC. | ✅ |
+| Arranque con el horno caliente | Iniciar una receta con la temperatura por encima del límite relativo no da falsa alarma; una vez en rango, sí se vigila. | ✅ |
+| Prioridad de alarmas | La absoluta reemplaza a la relativa. | ✅ |
+| Robustez BLE | Los ecos de los propios mensajes y el ruido se ignoran sin responder. | ✅ |
 | Recetas y persistencia | Guardado en Flash simulada y recuperación al reiniciar. | ✅ |
 
-En total pasaron [completar: 42] verificaciones, sin errores de acceso a memoria.
+La simulación se compiló con los *sanitizers* de direcciones y de comportamiento indefinido de GCC. En la versión final, con los límites normales, pasaron las 31 verificaciones, sin errores de acceso a memoria.
 
 Durante la prueba en la placa se encontró un error que la simulación no detectó: al arrancar, `task_system` pedía encender el LED de reposo antes de que se inicializara `task_actuator`, y la inicialización de esta última borraba ese pedido. El LED de reposo recién se encendía después de la primera cocción. Se corrigió quitando de `task_actuator_init()` el reinicio del evento pendiente, ya que las variables arrancan en cero de todos modos. El caso se verificó leyendo el registro de salida del puerto C (`GPIOC->ODR`, dirección `0x4001100C`) en *Live Expressions*: el bit 8 (PC8, LED de reposo) pasó a valer 1 al arrancar.
 
@@ -623,6 +676,8 @@ La prueba de integración consistió en recorrer los tres casos de uso con todos
 | Cambio de la fuente de calor con los dips durante la cocción | ✅ | ⏳ |
 | Falla de sensor (NTC desconectada), alerta en LCD y app, y salida de FAULT | ✅ | ⏳ |
 | Sobretemperatura simulada con el potenciómetro (`ADC_SIMULATE_TEMP_WITH_POT`) | [completar] | ⏳ |
+| Alarma relativa: `SET:50,5`, `START` y NTC calentada por encima de 55 °C durante 3 s (secador o potenciómetro) | [completar] | ⏳ |
+| Señalización con el *buzzer* en confirmación, fin de cocción y FALLA | ✅ | ⏳ |
 | `START` sin resistencia elegida (respuesta `ERR:NO_HEAT_SOURCE`) | ✅ | ⏳ |
 | Recuperación de la configuración tras un reinicio | ✅ | ⏳ |
 
@@ -817,6 +872,7 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 
 - Diseñar un PCB propio que reemplace la placa experimental. En el informe de avance se había previsto el PCB; para la entrega se optó por la placa experimental soldada. [completar o borrar según lo que hagan]
 - Agregar una etapa de potencia real: relés o SSR (*Solid State Relay*) con *driver* y alimentación propios, aislados del micro.
+- Ajustar el margen de la alarma relativa según la inercia térmica medida en un horno real.
 - Reemplazar la NTC por una termocupla tipo K con MAX6675 por SPI, para superar los 250 °C.
 - Desarrollar una app propia (por ejemplo, en MIT App Inventor) con interfaz gráfica.
 - Implementar recetas por etapas (distinta temperatura y fuente de calor en cada tramo).
@@ -834,6 +890,7 @@ Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado s
 - Asignación de pines sin conflictos y esquema de conexiones de la placa.
 - Diagnóstico durante las pruebas en protoboard: interpretación de valores de *Live Expressions* y de los registros de los puertos, error de inicialización de `task_actuator`, fallas del LCD, el dip con el puente olvidado y el eco del enlace BLE (con el modo de diagnóstico `BLE_TEST_ECHO` y las protecciones agregadas a `task_ble`).
 - Explicación del funcionamiento del HM-10 (BLE, servicio `FFE0`, paquetes de 20 bytes) y elección de la app de prueba.
+- Diseño e implementación de la alarma de temperatura relativa al objetivo, y su verificación en la simulación en PC.
 - Diagnóstico de problemas con los *pull requests* de GitHub en las entregas.
 
 > ⚠️ **Pendiente:** cada integrante debería agregar su uso individual (como en el ejemplo de la pauta), y aclarar qué partes se escribieron o modificaron a mano.
@@ -871,3 +928,5 @@ Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado s
 [11] J. M. Cruz, A. Lutenberg et al., material de clase de TA134 Taller de Sistemas Embebidos, FIUBA, 2026 (Microcontroladores, Máquina de Estados, GPIO, Interrupts, Timers, ADC y PWM).
 
 [12] FIUBA - TA134, guías de los trabajos prácticos TP2, TP3 y TP4 (2026).
+
+[13] Jiangsu Huaneng Electronics, *TMB12A03 Product Specification*. [Online]. Available: https://www.lcsc.com/datasheet/lcsc_datasheet_Jiangsu-Huaneng-Elec-TMB12A03_C96222.pdf
