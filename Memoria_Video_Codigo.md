@@ -337,12 +337,12 @@ La asignación final se presenta en la tabla 3.2.
 El esquema completo se presenta en la figura 3.1. Los criterios de diseño de cada circuito fueron los siguientes:
 
 - Botones y dip switches: se conectaron entre el pin y GND, con la resistencia de *pull-up* interna del micro. Por eso no llevan resistencias externas y son activos en bajo.
-- LEDs: cada uno con una resistencia serie de 330 Ω. [completar: resistencias del LED RGB]
+- LEDs: los tres LEDs que representan las cargas, cada uno con una resistencia serie de 330 Ω. [completar: resistencias del LED RGB]
 - *Buzzer*: el TMB12A03 se conectó con su terminal positivo a PB13 y el negativo a GND, sin resistencia ni transistor. La salida en alto (3,3 V) lo hace sonar y en bajo lo apaga, por lo que en `board.h` se definió `BUZZER_ON` como `GPIO_PIN_SET`.
 - NTC: divisor entre 3,3 V y GND con la resistencia fija arriba y la NTC abajo (ver subsección 3.2.4). Nunca se alimentó a 5 V, porque la entrada del ADC no lo tolera.
 - Potenciómetro: entre 3,3 V y GND, con el cursor al ADC.
-- HM-10: conexión cruzada (TXD del módulo al RX del micro y viceversa), alimentado a [completar: 5 V o 3,3 V según el módulo].
-- LCD: alimentado a 5 V, RW a GND y contraste con un *trimpot* de 10 kΩ.
+- HM-10: conexión cruzada (TXD del módulo al RX del micro y viceversa), alimentado a 5 V.
+- LCD: alimentado a 5 V, RW a GND y contraste con un *trimpot* (RV1, de 1 kΩ en el PCB) y luz de fondo con una resistencia de 1 kΩ.
 
 > ⚠️ **Pendiente:** la hoja de datos del TMB12A03 indica hasta 30 mA [13], y el máximo absoluto por pin del STM32F103 es de 25 mA [2]. Medir la corriente real con el *buzzer* sonando y, si se acerca a ese valor, justificarlo o agregar un transistor en la placa definitiva.
 
@@ -387,13 +387,13 @@ En la propuesta, las resistencias y el ventilador se iban a manejar con relés. 
 
 #### 3.2.6 Diseño del PCB
 
-Para el prototipo final se diseñó en KiCad una placa de dos capas que funciona como *shield* de la NUCLEO-F103RB: se monta encima de ella y reúne en un solo lugar todos los componentes que en la etapa de pruebas estaban en el protoboard. La distribución de componentes y pistas se presenta en la figura 3.2, y la vista 3D de ambas caras en las figuras 3.3 y 3.4.
+Para el prototipo final se diseñó en KiCad un PCB que funciona como *shield* de la NUCLEO-F103RB: se monta encima de ella y reúne en un solo lugar todos los componentes que en la etapa de pruebas estaban en el protoboard. La distribución de componentes y pistas se presenta en la figura 3.2, y la vista 3D de ambas caras en las figuras 3.3 y 3.4. El proyecto de KiCad está en la carpeta [`hardware/kicad/Placa`](hardware/kicad/Placa).
 
 <p align="center">
 <img width="80%" alt="pcb_kicad_layout" src="imagenes/memoria/pcb_kicad_layout.jpeg" />
 </p>
 
-<p align="center"><em>Figura 3.2: Diseño del PCB en KiCad, con las pistas de ambas capas. Al centro, los conectores hembra para los morpho CN7 y CN10 y los conectores macho tipo Arduino; abajo, el LCD.</em></p>
+<p align="center"><em>Figura 3.2: Diseño del PCB en KiCad. Las pistas y el plano de masa están en la cara inferior. Al centro, los conectores hembra para los morpho CN7 y CN10 y los conectores macho tipo Arduino; abajo, el LCD.</em></p>
 
 <p align="center">
 <img width="80%" alt="pcb_kicad_3d_superior" src="imagenes/memoria/pcb_kicad_3d_superior.jpeg" />
@@ -405,19 +405,36 @@ Para el prototipo final se diseñó en KiCad una placa de dos capas que funciona
 <img width="80%" alt="pcb_kicad_3d_inferior" src="imagenes/memoria/pcb_kicad_3d_inferior.jpeg" />
 </p>
 
-<p align="center"><em>Figura 3.4: Vista 3D de la cara inferior del PCB, con las pistas y la identificación del grupo y de la materia.</em></p>
+<p align="center"><em>Figura 3.4: Vista 3D de la cara inferior del PCB, con las pistas, el plano de masa y la identificación del grupo y de la materia.</em></p>
+
+Las características principales de la placa se resumen en la tabla 3.4.
+
+<p align="center"><em>Tabla 3.4: Características del PCB.</em></p>
+
+| Característica | Valor |
+| :--- | :--- |
+| Dimensiones | 119,5 mm × 100 mm |
+| Capas de cobre usadas | Una (cara inferior, B.Cu). La cara superior solo lleva los componentes y la serigrafía. |
+| Ancho de pista | 1,5 mm en todas las pistas |
+| Plano de masa | Relleno de cobre conectado a GND en la cara inferior |
+| Vías | Ninguna |
+| Puentes | Dos resistencias de 0 Ω (R5 y R6) que llevan las señales E y RS del LCD por encima de otras pistas |
+| Tecnología de montaje | Todos los componentes son de inserción (THT) |
 
 Los criterios del diseño fueron los siguientes:
 
-- Conexión con la Nucleo: la placa lleva tiras de pines hembra para los dos conectores *morpho* (CN7 y CN10) y tiras macho para los conectores tipo Arduino. Así quedan disponibles los pines que no están en los conectores Arduino (PC0–PC11, PB12, PB13) sin cables sueltos, y la placa se alimenta desde la Nucleo.
-- Distribución por función: a la izquierda, los indicadores (LED RGB de estado y los tres LEDs que representan las resistencias y el ventilador) con sus resistencias serie, y el conector rotulado "Teclado", al que se conectan los botones ENTER, NEXT y ESC; a la derecha, el conector del módulo HM-10, el bloque de *dip switches* y la NTC; abajo, el LCD 16×2 con su *trimpot* de contraste, el potenciómetro y el *buzzer*.
-- Módulos enchufables: el HM-10 y el LCD van en conectores, de modo que pueden retirarse para depurar o reemplazarse sin desoldar.
-- Pistas: se trazaron en las dos capas, con curvas a 45° y sin ángulos rectos.
-- Identificación: la serigrafía de la cara inferior lleva el nombre de la materia y los apellidos de los integrantes del grupo.
+- Una sola capa de cobre: todas las pistas se trazaron en la cara inferior, sin vías. Esto simplifica la fabricación y el soldado manual; donde dos pistas debían cruzarse se usaron dos resistencias de 0 Ω como puentes.
+- Pistas anchas y plano de masa: el ancho de 1,5 mm sobra para las corrientes del circuito y tolera mejor un proceso de fabricación artesanal. El relleno de cobre a GND reduce la resistencia del retorno y el ruido sobre la lectura de la NTC.
+- Conexión con la Nucleo: la placa lleva tiras de pines hembra para los dos conectores *morpho* (J5 para CN7 y J6 para CN10) y tiras macho para los conectores tipo Arduino (J2 para D0–D7, J4 para D8–D15 y J3 para A0–A5) y para el conector de alimentación (J1). Así quedan disponibles los pines que no están en los conectores Arduino (PC0–PC11, PB12, PB13) sin cables sueltos, y la placa toma 3,3 V, 5 V y GND de la Nucleo.
+- Distribución por función: a la izquierda, los indicadores (LED RGB de estado y los tres LEDs que representan las resistencias y el ventilador, cada uno de estos últimos con su resistencia de 330 Ω) y el conector rotulado "Teclado" (J8), al que se conectan los botones ENTER, NEXT y ESC; a la derecha, el conector del módulo HM-10 (J7), el bloque de *dip switches* (SW1) y la NTC (TH1); abajo, el LCD 16×2 (DS1) con su *trimpot* de contraste (RV1) y la resistencia de la luz de fondo (R4, 1 kΩ), y el conector del *buzzer* (J9).
+- Divisor de la NTC ajustable: la resistencia fija del divisor de la NTC se reemplazó por un *trimpot* de 1 kΩ (RV2) conectado como resistencia variable. Permite calibrar la lectura ajustando su valor y cargando el valor medido en `NTC_R_FIX_OHM`.
+- Módulos enchufables: el HM-10, el LCD y el *buzzer* van en conectores, de modo que pueden retirarse para depurar o reemplazarse sin desoldar.
+- Puntos de masa: dos conectores de dos pines (sin referencia en el diseño) llevan GND, para conectar la punta del osciloscopio o del tester durante las mediciones.
+- Identificación: la placa lleva el nombre de la materia y los apellidos de los integrantes del grupo.
 
 > ⚠️ **Pendiente:**
-> - Confirmar contra el proyecto de KiCad qué es cada conector de dos pines y el ancho de pista usado.
 > - Agregar el esquemático de KiCad como figura 3.1 (ver subsección 3.2.3).
+> - Revisar el diseño antes de mandarlo a fabricar (ver la lista de observaciones que se pasó al grupo) y actualizar esta subsección con la versión definitiva.
 > - Cuando esté fabricada y soldada, agregar fotos de la placa real montada sobre la Nucleo.
 
 ### 3.3 Diseño de firmware
@@ -469,9 +486,9 @@ flowchart LR
 
 #### 3.3.2 Tareas
 
-Las tareas, en el orden en que se ejecutan en cada vuelta, se describen en la tabla 3.4. El orden sigue el esquema escrutar, procesar y actuar.
+Las tareas, en el orden en que se ejecutan en cada vuelta, se describen en la tabla 3.5. El orden sigue el esquema escrutar, procesar y actuar.
 
-<p align="center"><em>Tabla 3.4: Tareas del firmware.</em></p>
+<p align="center"><em>Tabla 3.5: Tareas del firmware.</em></p>
 
 | Tarea | Origen | Función | Periféricos |
 | :--- | :--- | :--- | :--- |
@@ -531,14 +548,14 @@ Los aspectos principales de su diseño fueron:
 - En `PREHEAT` y `COOKING`, `task_system` le pasa a `task_control` la temperatura objetivo y la fuente de calor; el control decide cuándo encender cada carga.
 - Los dip switches se leen en todo momento, de modo que la fuente de calor puede cambiarse con el horno funcionando.
 - El STOP por ESC se implementó en dos pasos. La primera pulsación muestra "Cancelar coccion / ESC=Si ENTER=No" y abre una ventana de 5 s. Un segundo ESC cancela; ENTER o el vencimiento de la ventana descartan el pedido. El STOP de B1 y el de la app son inmediatos.
-- Los límites se fijaron en el rango de la NTC: temperatura objetivo máxima de 230 °C y paso a FALLA a 255 °C. Los límites, el paso de cada valor en el menú y los valores por defecto se definieron como constantes en `task_system_attribute.h`, de modo que el menú, la validación de `SET` y la carga desde la Flash usan los mismos valores. Para las pruebas de funcionamiento en protoboard estos valores se modificaron temporalmente, de modo de poder recorrer ciclos completos en poco tiempo con la NTC a temperatura ambiente y de llegar a los límites desde la app. Los valores definitivos y los usados en las pruebas se comparan en la tabla 3.5.
+- Los límites se fijaron en el rango de la NTC: temperatura objetivo máxima de 230 °C y paso a FALLA a 255 °C. Los límites, el paso de cada valor en el menú y los valores por defecto se definieron como constantes en `task_system_attribute.h`, de modo que el menú, la validación de `SET` y la carga desde la Flash usan los mismos valores. Para las pruebas de funcionamiento en protoboard estos valores se modificaron temporalmente, de modo de poder recorrer ciclos completos en poco tiempo con la NTC a temperatura ambiente y de llegar a los límites desde la app. Los valores definitivos y los usados en las pruebas se comparan en la tabla 3.6.
 - `START` desde la app solo se acepta en reposo o en pausa, y con al menos una resistencia elegida (DIP1 o DIP2). Si no hay ninguna, el horno responde `ERR:NO_HEAT_SOURCE` y el LCD muestra durante 2 s "Sin resistencia / Active DIP 1 o 2".
 - Los comandos `SET` y `RUN` de la app solo se atienden en reposo. Al iniciar una cocción se guarda en la Flash la última configuración usada (requisito 8.2).
 - Si al iniciar la lectura de la NTC no es válida, el sistema pasa directamente a FALLA de sensor.
 - La luz interna se enciende al iniciar la cocción y se apaga al terminar, al cancelar o en FALLA.
 - En DONE el *buzzer* suena de forma intermitente durante un máximo de 30 s; se sale con ENTER, ESC o STOP.
 
-<p align="center"><em>Tabla 3.5: Límites de configuración de la cocción: valores definitivos y valores usados en las pruebas de funcionamiento.</em></p>
+<p align="center"><em>Tabla 3.6: Límites de configuración de la cocción: valores definitivos y valores usados en las pruebas de funcionamiento.</em></p>
 
 | Parámetro | Constante | Definitivo | Pruebas de funcionamiento |
 | :--- | :--- | :---: | :---: |
@@ -566,9 +583,9 @@ Para las pruebas sin NTC se agregó la opción `ADC_SIMULATE_TEMP_WITH_POT`, que
 
 Se usó un control ON/OFF con histéresis (`CTRL_HYST_C`, de 3 °C): las resistencias elegidas se encienden cuando la temperatura baja de $T_{obj} - 3\ °C$ y se apagan cuando supera $T_{obj} + 3\ °C$. Entre esos dos valores mantienen el estado en que estaban. Sin la histéresis, el ruido de la NTC (del orden de ±1 °C) haría conmutar las cargas muchas veces por segundo alrededor del objetivo. Se eligió este control porque las resistencias reales se conmutarían con relés, que no admiten conmutación rápida, y porque la inercia térmica de un horno hace innecesario un PID para el alcance del prototipo.
 
-Además del control, el sistema tiene dos alarmas de temperatura independientes, que se comparan en la tabla 3.6.
+Además del control, el sistema tiene dos alarmas de temperatura independientes, que se comparan en la tabla 3.7.
 
-<p align="center"><em>Tabla 3.6: Alarmas de temperatura.</em></p>
+<p align="center"><em>Tabla 3.7: Alarmas de temperatura.</em></p>
 
 | | Alarma absoluta de seguridad | Alarma relativa al objetivo |
 | :--- | :--- | :--- |
@@ -605,9 +622,9 @@ El borrado de una página de Flash detiene el acceso a la memoria durante unos m
 
 #### 3.3.7 Comunicación BLE
 
-`task_ble` recibe los caracteres por interrupción en un *buffer* y procesa la línea completa al llegar el fin de línea (`\n`). El protocolo es de texto, con los comandos de la tabla 3.7.
+`task_ble` recibe los caracteres por interrupción en un *buffer* y procesa la línea completa al llegar el fin de línea (`\n`). El protocolo es de texto, con los comandos de la tabla 3.8.
 
-<p align="center"><em>Tabla 3.7: Protocolo de comandos entre la app y el horno.</em></p>
+<p align="center"><em>Tabla 3.8: Protocolo de comandos entre la app y el horno.</em></p>
 
 | Comando | Ejemplo | Respuesta | Descripción |
 | :--- | :--- | :--- | :--- |
@@ -641,7 +658,7 @@ Además, se dejó un modo de diagnóstico del enlace (`BLE_TEST_ECHO`), que en l
 
 #### 3.3.9 Pantallas del LCD
 
-<p align="center"><em>Tabla 3.8: Pantallas del LCD en cada estado. Los valores numéricos son de ejemplo. En el indicador de fuente de calor, S, I y V corresponden a la resistencia superior, la inferior y el ventilador; un guion indica que está apagado.</em></p>
+<p align="center"><em>Tabla 3.9: Pantallas del LCD en cada estado. Los valores numéricos son de ejemplo. En el indicador de fuente de calor, S, I y V corresponden a la resistencia superior, la inferior y el ventilador; un guion indica que está apagado.</em></p>
 
 | Estado | Fila 1 | Fila 2 |
 | :--- | :--- | :--- |
@@ -744,7 +761,7 @@ La prueba de integración consistió en recorrer los tres casos de uso con todos
 | `START` sin resistencia elegida (respuesta `ERR:NO_HEAT_SOURCE`) | ✅ | ⏳ |
 | Recuperación de la configuración tras un reinicio | ✅ | ⏳ |
 
-En protoboard, todas las pruebas se hicieron con el sistema completo conectado y comandado desde el panel y desde Serial Bluetooth Terminal. Para recorrer los ciclos en poco tiempo se usaron los valores de prueba de la tabla 3.5. Con `SET:30,1` y luego `START`, el horno pasó a precalentamiento; al calentar la NTC con los dedos alcanzó el objetivo, pasó a cocción y terminó al minuto. La secuencia de comandos usada para verificar el enlace fue `STATUS`, `SET:30,1`, `START`, `PAUSE`, `START` y `STOP`, controlando en cada paso la respuesta en la app, el LCD y los LEDs.
+En protoboard, todas las pruebas se hicieron con el sistema completo conectado y comandado desde el panel y desde Serial Bluetooth Terminal. Para recorrer los ciclos en poco tiempo se usaron los valores de prueba de la tabla 3.6. Con `SET:30,1` y luego `START`, el horno pasó a precalentamiento; al calentar la NTC con los dedos alcanzó el objetivo, pasó a cocción y terminó al minuto. La secuencia de comandos usada para verificar el enlace fue `STATUS`, `SET:30,1`, `START`, `PAUSE`, `START` y `STOP`, controlando en cada paso la respuesta en la app, el LCD y los LEDs.
 
 > ⚠️ **Pendiente:** revisar esta tabla. Las filas marcadas ✅ en protoboard son las del plan de pruebas que se recorrió; corregir las que no se hayan hecho.
 
@@ -904,7 +921,7 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 | Simulación en PC | [completar: `tdse-tf_horno/test_pc/`] |
 | Esquema eléctrico | `imagenes/memoria/esquema_electrico.png` |
 | Diseño del PCB (imágenes) | `imagenes/memoria/pcb_kicad_*.jpeg` |
-| Proyecto de KiCad | [completar: carpeta del proyecto en el repo] |
+| Proyecto de KiCad (esquemático y PCB) | [`hardware/kicad/Placa`](hardware/kicad/Placa) |
 | Video | [completar] |
 
 ---
