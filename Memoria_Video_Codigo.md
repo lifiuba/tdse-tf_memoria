@@ -23,7 +23,7 @@ FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026
 | Versión | Fecha | Cambios |
 | :-----: | :---: | :------ |
 | 0.1 | 24/11/2026 | Esqueleto inicial de la memoria, con la historia del desarrollo hasta la prueba integral en protoboard. |
-| 0.2 | [completar] | Mediciones (WCET, factor de uso, consumo, *Build Analyzer*), fotos de la placa soldada y video. |
+| 0.2 | [completar] | Mediciones (WCET, factor de uso, consumo, *Build Analyzer*), fotos del PCB soldado y video. |
 | 1.0 | [completar] | Versión final entregada. |
 
 ---
@@ -54,6 +54,7 @@ FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026
     - [3.2.3 Esquema eléctrico y circuitos de cada módulo](#323-esquema-eléctrico-y-circuitos-de-cada-módulo)
     - [3.2.4 Elección de la resistencia del divisor de la NTC](#324-elección-de-la-resistencia-del-divisor-de-la-ntc)
     - [3.2.5 Etapa de potencia y presupuesto de corriente](#325-etapa-de-potencia-y-presupuesto-de-corriente)
+    - [3.2.6 Diseño del PCB](#326-diseño-del-pcb)
   - [3.3 Diseño de firmware](#33-diseño-de-firmware)
     - [3.3.1 Arquitectura: ejecutivo cíclico y Event-Triggered System](#331-arquitectura-ejecutivo-cíclico-y-event-triggered-system)
     - [3.3.2 Tareas](#332-tareas)
@@ -286,16 +287,17 @@ El trabajo se desarrolló en etapas, que se resumen en la tabla 3.1. Las entrega
 | [completar] | Depuración en protoboard | Se resolvieron fallas del LCD (conexionado), un dip switch que leía siempre activo por un puente olvidado y un error de inicialización del actuador que dejaba apagado el LED de reposo. Los comandos BLE no se ejecutaban por la configuración del fin de línea en la app y por un eco en el enlace que generaba una catarata de respuestas de error; se agregó al *firmware* un modo de diagnóstico y protecciones contra el eco (ver secciones 4.1 y 4.2). Para las pruebas se bajaron los mínimos de temperatura y tiempo. |
 | [completar] | Prueba integral en protoboard | Funcionamiento completo del sistema con todos los periféricos conectados, comandado desde el panel y desde Serial Bluetooth Terminal (ver sección 4.3). |
 | [completar] | Alarma relativa y *buzzer* definitivo | Se agregó la alarma de temperatura relativa al objetivo, se volvió a los límites normales de temperatura y tiempo, y se incorporó el *buzzer* TMB12A03 conectado directamente a PB13, que se probó con resultado correcto. |
-| [completar] | Armado en placa experimental soldada | [completar] |
+| [completar] | Diseño del PCB en KiCad | Placa de dos capas que se monta sobre la NUCLEO-F103RB y reúne todos los periféricos probados en protoboard (ver subsección 3.2.6). |
+| [completar] | Fabricación y soldado del PCB | [completar] |
 | [completar] | Mediciones, video y memoria final | [completar] |
 
 ### 3.2 Diseño de hardware
 
 #### 3.2.1 Criterio de interconexión y montaje
 
-La validación de cada módulo se hizo primero en protoboard, conectando los periféricos a la NUCLEO-F103RB con cables. Una vez verificado el funcionamiento integral, el prototipo se montó sobre una placa experimental con los componentes y conectores soldados y las interconexiones hechas con cable soldado, como exigen las pautas del trabajo.
+El desarrollo se hizo en dos etapas. Primero, cada módulo y luego el sistema completo se probaron en protoboard, conectando los periféricos a la NUCLEO-F103RB con cables. Esa etapa sirvió solo para validar el diseño eléctrico y el *firmware* antes de fijarlo.
 
-> ⚠️ **Pendiente:** describir cómo quedó la placa soldada: tipo de placa, conectores usados para unirla a la Nucleo (tiras de pines a los morpho, etc.), cómo se alimenta y fotos (figuras 3.x).
+Una vez verificado el funcionamiento integral, se diseñó en KiCad un PCB (*Printed Circuit Board*) propio sobre el que se suelda el prototipo final, como exigen las pautas del trabajo de no usar protoboard. El diseño de esa placa se describe en la subsección 3.2.6.
 
 #### 3.2.2 Asignación de pines
 
@@ -350,7 +352,7 @@ El esquema completo se presenta en la figura 3.1. Los criterios de diseño de ca
 
 <p align="center"><em>Figura 3.1: Esquema eléctrico del controlador. [completar descripción]</em></p>
 
-> ⚠️ **Pendiente:** dibujar el esquema (KiCad, Fritzing o similar) y exportarlo a `imagenes/memoria/esquema_electrico.png`. Agregar también vistas del cableado como en el libro de la materia [9].
+> ⚠️ **Pendiente:** exportar el esquemático del proyecto de KiCad del PCB (subsección 3.2.6) a `imagenes/memoria/esquema_electrico.png`. Agregar también vistas del cableado como en el libro de la materia [9].
 
 #### 3.2.4 Elección de la resistencia del divisor de la NTC
 
@@ -383,6 +385,41 @@ En la propuesta, las resistencias y el ventilador se iban a manejar con relés. 
 
 > ⚠️ **Pendiente:** completar con los valores que calcularon al descartar los relés (incluir la corriente del relé que se pasaba del límite).
 
+#### 3.2.6 Diseño del PCB
+
+Para el prototipo final se diseñó en KiCad una placa de dos capas que funciona como *shield* de la NUCLEO-F103RB: se monta encima de ella y reúne en un solo lugar todos los componentes que en la etapa de pruebas estaban en el protoboard. La distribución de componentes y pistas se presenta en la figura 3.2, y la vista 3D de ambas caras en las figuras 3.3 y 3.4.
+
+<p align="center">
+<img width="80%" alt="pcb_kicad_layout" src="imagenes/memoria/pcb_kicad_layout.jpeg" />
+</p>
+
+<p align="center"><em>Figura 3.2: Diseño del PCB en KiCad, con las pistas de ambas capas. Al centro, los conectores hembra para los morpho CN7 y CN10 y los conectores macho tipo Arduino; abajo, el LCD.</em></p>
+
+<p align="center">
+<img width="80%" alt="pcb_kicad_3d_superior" src="imagenes/memoria/pcb_kicad_3d_superior.jpeg" />
+</p>
+
+<p align="center"><em>Figura 3.3: Vista 3D de la cara superior del PCB con los componentes montados.</em></p>
+
+<p align="center">
+<img width="80%" alt="pcb_kicad_3d_inferior" src="imagenes/memoria/pcb_kicad_3d_inferior.jpeg" />
+</p>
+
+<p align="center"><em>Figura 3.4: Vista 3D de la cara inferior del PCB, con las pistas y la identificación del grupo y de la materia.</em></p>
+
+Los criterios del diseño fueron los siguientes:
+
+- Conexión con la Nucleo: la placa lleva tiras de pines hembra para los dos conectores *morpho* (CN7 y CN10) y tiras macho para los conectores tipo Arduino. Así quedan disponibles los pines que no están en los conectores Arduino (PC0–PC11, PB12, PB13) sin cables sueltos, y la placa se alimenta desde la Nucleo.
+- Distribución por función: a la izquierda, los indicadores (LED RGB de estado y los tres LEDs que representan las resistencias y el ventilador) con sus resistencias serie, y el conector de los botones; a la derecha, el conector del módulo HM-10, el bloque de *dip switches* y la NTC; abajo, el LCD 16×2 con su *trimpot* de contraste, el potenciómetro y el *buzzer*.
+- Módulos enchufables: el HM-10 y el LCD van en conectores, de modo que pueden retirarse para depurar o reemplazarse sin desoldar.
+- Pistas: se trazaron en las dos capas, con curvas a 45° y sin ángulos rectos.
+- Identificación: la serigrafía de la cara inferior lleva el nombre de la materia y los apellidos de los integrantes del grupo.
+
+> ⚠️ **Pendiente:**
+> - Confirmar los detalles de la lista anterior contra el proyecto de KiCad: qué va en el conector rotulado "Teclado" (botones ENTER/NEXT/ESC), qué es cada conector de dos pines y el ancho de pista usado.
+> - Agregar el esquemático de KiCad como figura 3.1 (ver subsección 3.2.3).
+> - Cuando esté fabricada y soldada, agregar fotos de la placa real montada sobre la Nucleo.
+
 ### 3.3 Diseño de firmware
 
 #### 3.3.1 Arquitectura: ejecutivo cíclico y Event-Triggered System
@@ -394,7 +431,7 @@ El *firmware* se programó *bare metal* (sin sistema operativo) como un ETS (*Ev
 - `app_update()` ejecuta una vuelta del *super-loop* por cada *tick* pendiente: recorre la lista de tareas (`task_cfg_list[]`) y llama al *update* de cada una, midiendo su tiempo de ejecución.
 - Entre vueltas, el núcleo se duerme con la instrucción `WFI` (*Wait For Interrupt*) y lo despierta la próxima interrupción. Esta función se habilita con `APP_LOW_POWER` en `app.h`.
 
-Cada tarea sigue el patrón del TP3: un archivo `.c` con su máquina de estados, un `_attribute.h` con los estados, eventos y la estructura de datos, y un `_interface` con las funciones que usan las demás tareas para enviarle eventos (por ejemplo, `put_event_task_system()`). Las tareas se comunican por colas de eventos y nunca se llaman entre sí directamente. El esquema se ilustra en la figura 3.2.
+Cada tarea sigue el patrón del TP3: un archivo `.c` con su máquina de estados, un `_attribute.h` con los estados, eventos y la estructura de datos, y un `_interface` con las funciones que usan las demás tareas para enviarle eventos (por ejemplo, `put_event_task_system()`). Las tareas se comunican por colas de eventos y nunca se llaman entre sí directamente. El esquema se ilustra en la figura 3.5.
 
 ```mermaid
 flowchart LR
@@ -426,9 +463,9 @@ flowchart LR
     A -- potenciómetro --> P
 ```
 
-<p align="center"><em>Figura 3.2: Tareas del firmware y eventos que intercambian. Las flechas indican el sentido de los eventos enviados por las colas de cada tarea.</em></p>
+<p align="center"><em>Figura 3.5: Tareas del firmware y eventos que intercambian. Las flechas indican el sentido de los eventos enviados por las colas de cada tarea.</em></p>
 
-> ⚠️ **Pendiente:** revisar que las flechas de la figura 3.2 coincidan con el código final.
+> ⚠️ **Pendiente:** revisar que las flechas de la figura 3.5 coincidan con el código final.
 
 #### 3.3.2 Tareas
 
@@ -452,7 +489,7 @@ En `task_pwm` se reemplazó la función `setPWM()` del TP4, que detenía y volv�
 
 #### 3.3.3 Máquina de estados del sistema
 
-La lógica del horno se modeló con un *statechart* con tres modos de operación: NORMAL, SET_UP y FALLA. Se ilustra en la figura 3.3.
+La lógica del horno se modeló con un *statechart* con tres modos de operación: NORMAL, SET_UP y FALLA. Se ilustra en la figura 3.6.
 
 ```mermaid
 stateDiagram-v2
@@ -485,9 +522,9 @@ stateDiagram-v2
     FAULT --> IDLE: ESC o B1 con la causa superada
 ```
 
-<p align="center"><em>Figura 3.3: Statechart del horno. Modo SET_UP: MENU, SET_TEMP, SET_TIME y SEL_RECIPE. Modo NORMAL: IDLE, PREHEAT, COOKING, PAUSED y DONE. Modo FALLA: FAULT, que apaga todas las cargas, activa el buzzer continuo y hace titilar los LEDs. STOP agrupa B1, el comando de la app y ESC confirmado en dos pasos.</em></p>
+<p align="center"><em>Figura 3.6: Statechart del horno. Modo SET_UP: MENU, SET_TEMP, SET_TIME y SEL_RECIPE. Modo NORMAL: IDLE, PREHEAT, COOKING, PAUSED y DONE. Modo FALLA: FAULT, que apaga todas las cargas, activa el buzzer continuo y hace titilar los LEDs. STOP agrupa B1, el comando de la app y ESC confirmado en dos pasos.</em></p>
 
-> ⚠️ **Pendiente:** si hicieron el diagrama en Yakindu/itemis o draw.io, reemplazar o complementar la figura 3.3 con esa imagen. Revisar las transiciones contra `task_system.c` final.
+> ⚠️ **Pendiente:** si hicieron el diagrama en Yakindu/itemis o draw.io, reemplazar o complementar la figura 3.6 con esa imagen. Revisar las transiciones contra `task_system.c` final.
 
 Los aspectos principales de su diseño fueron:
 
@@ -646,7 +683,7 @@ Cada módulo se probó primero por separado en protoboard. Los resultados se pre
 | LEDs de cargas y de estado | Encendido según el estado y la fuente de calor. | [completar] | ✅ |
 | HM-10 | Vinculación con Serial Bluetooth Terminal, recepción de la línea de estado y envío de comandos. | La placa transmitía bien (llegaban los `ST:` cada 1 s), pero los comandos no se ejecutaban. Había dos causas: la app no enviaba fin de línea y en el enlace aparecía un eco que generaba unas 20 respuestas `ERR:CMD` por segundo. Con el modo `BLE_TEST_ECHO` se verificó que a PC11 entraban caracteres que nadie había escrito, con el ritmo de los intervalos de conexión BLE (unos 45 ms), lo que ubicó el origen del lado Bluetooth y no en el cableado. Con LF en la app y las protecciones de la subsección 3.3.7, los comandos funcionaron. | ✅ |
 | Alimentación compartida de 5 V | Conexión y desconexión del HM-10 con la placa encendida. | Al desconectar el VCC del módulo con la placa encendida, la caída en la línea de 5 V reiniciaba el LCD, que quedaba mostrando cuadrados hasta un *reset*. Se adoptó como procedimiento conectar y desconectar módulos con la placa apagada. | ✅ |
-| Placa soldada | Continuidad y repetición de todos los ensayos anteriores. | [completar] | ⏳ |
+| PCB soldado | Continuidad de las pistas antes de alimentar y repetición de todos los ensayos anteriores. | [completar] | ⏳ |
 
 Los videos de las primeras pruebas en protoboard, presentados junto con el informe de avance, están en [esta carpeta de Google Drive](https://drive.google.com/drive/folders/1ZyYUTGAAnOTyrctYwx_wdTOUeB4koOtX) (acceso con cuenta FIUBA).
 
@@ -688,11 +725,11 @@ Durante esta etapa también se encontró que, al copiar a mano fragmentos de arc
 
 ### 4.3 Pruebas de integración
 
-La prueba de integración consistió en recorrer los tres casos de uso con todos los periféricos conectados. Se hizo primero en protoboard, con resultado exitoso, y luego en la placa soldada. Los resultados se presentan en la tabla 4.3.
+La prueba de integración consistió en recorrer los tres casos de uso con todos los periféricos conectados. Se hizo primero en protoboard, con resultado exitoso, y luego sobre el PCB soldado. Los resultados se presentan en la tabla 4.3.
 
 <p align="center"><em>Tabla 4.3: Pruebas de integración.</em></p>
 
-| Prueba | Protoboard | Placa soldada |
+| Prueba | Protoboard | PCB soldado |
 | :--- | :---: | :---: |
 | Cocción manual completa desde el panel (caso de uso 1) | ✅ | ⏳ |
 | Cocción desde la app con `SET` y `START` (caso de uso 2) | ✅ | ⏳ |
@@ -826,7 +863,7 @@ El estado final de cada requisito se presenta en la tabla 4.8, junto con el esta
 | 9.2 | *Tick* de 1 ms, tareas no bloqueantes | 🟢 | 🟡 | Salvo el borrado de página de Flash (ver sección 4.6). |
 | 9.3 | Máquinas de estado | 🟢 | 🟢 | |
 
-> ⚠️ **Pendiente:** revisar cada estado con lo que efectivamente se probó en la prueba integral y en la placa soldada. Estos valores son la propuesta de este borrador.
+> ⚠️ **Pendiente:** revisar cada estado con lo que efectivamente se probó en la prueba integral y sobre el PCB soldado. Estos valores son la propuesta de este borrador.
 
 <p align="center"><em>Tabla 4.9: Referencia de estados.</em></p>
 
@@ -866,6 +903,8 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 | Proyecto de STM32CubeIDE | [completar: carpeta del proyecto, por ejemplo `tdse-tf_horno/`] |
 | Simulación en PC | [completar: `tdse-tf_horno/test_pc/`] |
 | Esquema eléctrico | `imagenes/memoria/esquema_electrico.png` |
+| Diseño del PCB (imágenes) | `imagenes/memoria/pcb_kicad_*.jpeg` |
+| Proyecto de KiCad | [completar: carpeta del proyecto en el repo] |
 | Video | [completar] |
 
 ---
@@ -878,7 +917,8 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 - El *firmware* respetó la arquitectura de la materia: *bare metal*, ejecutivo cíclico con *tick* de 1 ms, tareas no bloqueantes comunicadas por eventos y máquinas de estado.
 - Se reutilizó y amplió el código de los TP3 y TP4, lo que redujo el tiempo de desarrollo y los errores.
 - La simulación en PC permitió validar la lógica antes de tener el *hardware* armado.
-- [completar: resultado de U, consumo y placa soldada]
+- Se diseñó en KiCad un PCB propio para el prototipo final, que reemplaza el cableado de prueba.
+- [completar: resultado de U, consumo y funcionamiento sobre el PCB soldado]
 
 ### 5.2 Lecciones aprendidas
 
@@ -896,7 +936,7 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 
 ### 5.3 Próximos pasos
 
-- Diseñar un PCB propio que reemplace la placa experimental. En el informe de avance se había previsto el PCB; para la entrega se optó por la placa experimental soldada. [completar o borrar según lo que hagan]
+- Diseñar una segunda versión del PCB que integre el microcontrolador, para no depender de la placa Nucleo.
 - Agregar una etapa de potencia real: relés o SSR (*Solid State Relay*) con *driver* y alimentación propios, aislados del micro.
 - Ajustar el margen de la alarma relativa según la inercia térmica medida en un horno real.
 - Reemplazar la NTC por una termocupla tipo K con MAX6675 por SPI, para superar los 250 °C.
