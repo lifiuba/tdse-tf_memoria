@@ -410,13 +410,13 @@ Para el prototipo final se diseñó en KiCad una placa de dos capas que funciona
 Los criterios del diseño fueron los siguientes:
 
 - Conexión con la Nucleo: la placa lleva tiras de pines hembra para los dos conectores *morpho* (CN7 y CN10) y tiras macho para los conectores tipo Arduino. Así quedan disponibles los pines que no están en los conectores Arduino (PC0–PC11, PB12, PB13) sin cables sueltos, y la placa se alimenta desde la Nucleo.
-- Distribución por función: a la izquierda, los indicadores (LED RGB de estado y los tres LEDs que representan las resistencias y el ventilador) con sus resistencias serie, y el conector de los botones; a la derecha, el conector del módulo HM-10, el bloque de *dip switches* y la NTC; abajo, el LCD 16×2 con su *trimpot* de contraste, el potenciómetro y el *buzzer*.
+- Distribución por función: a la izquierda, los indicadores (LED RGB de estado y los tres LEDs que representan las resistencias y el ventilador) con sus resistencias serie, y el conector rotulado "Teclado", al que se conectan los botones ENTER, NEXT y ESC; a la derecha, el conector del módulo HM-10, el bloque de *dip switches* y la NTC; abajo, el LCD 16×2 con su *trimpot* de contraste, el potenciómetro y el *buzzer*.
 - Módulos enchufables: el HM-10 y el LCD van en conectores, de modo que pueden retirarse para depurar o reemplazarse sin desoldar.
 - Pistas: se trazaron en las dos capas, con curvas a 45° y sin ángulos rectos.
 - Identificación: la serigrafía de la cara inferior lleva el nombre de la materia y los apellidos de los integrantes del grupo.
 
 > ⚠️ **Pendiente:**
-> - Confirmar los detalles de la lista anterior contra el proyecto de KiCad: qué va en el conector rotulado "Teclado" (botones ENTER/NEXT/ESC), qué es cada conector de dos pines y el ancho de pista usado.
+> - Confirmar contra el proyecto de KiCad qué es cada conector de dos pines y el ancho de pista usado.
 > - Agregar el esquemático de KiCad como figura 3.1 (ver subsección 3.2.3).
 > - Cuando esté fabricada y soldada, agregar fotos de la placa real montada sobre la Nucleo.
 
