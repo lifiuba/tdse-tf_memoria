@@ -445,7 +445,7 @@ Los criterios del diseño fueron los siguientes:
 
 #### 3.3.1 Arquitectura: ejecutivo cíclico y Event-Triggered System
 
-El *firmware* se programó *bare metal* (sin sistema operativo) como un ETS (*Event-Triggered System*) con ejecutivo cíclico. Se partió del proyecto del TP3 y se mantuvo su estructura:
+El *firmware* se programó *bare metal* (sin sistema operativo) como un ETS (*Event-Triggered System*) de ejecución cíclica. Se partió de la  base del proyecto del TP3 y se mantuvo su estructura:
 
 - `main.c`, generado por STM32CubeMX, inicializa los periféricos y llama a `app_init()` y, dentro del lazo principal, a `app_update()`.
 - El *callback* del *SysTick* (`HAL_SYSTICK_Callback`) incrementa un contador de *ticks* cada 1 ms.
