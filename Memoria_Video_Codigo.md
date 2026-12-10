@@ -290,7 +290,7 @@ El trabajo se desarrolló en etapas, que se resumen en la tabla 3.1. Las entrega
 | 02/12/2026 | Prueba integral en protoboard | Funcionamiento completo del sistema con todos los periféricos conectados, comandado desde el panel y desde Serial Bluetooth Terminal (ver sección 4.3). |
 | 03/12/2026 | Alarma relativa y *buzzer* definitivo | Se agregó la alarma de temperatura relativa al objetivo, se volvió a los límites normales de temperatura y tiempo, y se incorporó el *buzzer* TMB12A03 conectado directamente a PB13, que se probó con resultado correcto. |
 | 05/12/2026 | Diseño del PCB en KiCad | Placa de dos capas que se monta sobre la NUCLEO-F103RB y reúne todos los periféricos probados en protoboard (ver subsección 3.2.6). |
-| 11/12/2026 | Entrega 04: Esqueleto - Memoria_codigo| Se entregó un boceto del md final, junto con el código desarrollado. |
+| 11/12/2026 | Entrega 04: Esqueleto - Memoria_codigo| Entrega de un boceto de la memoria video código (.md) final, junto con el código desarrollado. |
 | En proceso | Fabricación y soldado del PCB | - |
 | En proceso | Mediciones, video y memoria final | - |
 | En proceso | Entrega final | - |
