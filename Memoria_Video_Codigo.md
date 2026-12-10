@@ -987,6 +987,8 @@ Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado s
 | Ferrua, Luciano Andrés | [completar] |
 | Franco, Lautaro Ignacio | [completar] |
 
+Todos los usos descriptos previamente fueron revisados y corregidos manualmente por los estudiantes para garantizar que el trabajo final cumpla con los requisitos de la materia.
+
 ---
 
 ## Capítulo 7: Bibliografía y referencias
