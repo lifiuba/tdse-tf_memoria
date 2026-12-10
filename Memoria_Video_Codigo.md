@@ -126,7 +126,6 @@ En el mercado argentino se identificaron dos familias de productos comparables, 
 | Controladores térmicos con conectividad (ej. Inkbird ITC) | Termostato externo | Lectura de temperatura en el celular y alertas. | No gestionan los actuadores propios de un horno (resistencias independientes, convección, luz). | https://tiendamia.com.ar/p/amz/b01ancb24w/inkbird-controlador-de-temperatura-de-doble-etapa-calefaccion-y-refrigeracion?gad_source=1&gad_campaignid=23217149729&gbraid=0AAAAABKSVqPHVYL3yKMQdeI5kuzB3LK5c&gclid=Cj0KCQiA_bnYBhDcARIsANd3ZIpCV4k9L_3neM48-QUtHiI0GIJFw4RGmXuV4oGH_xTFY5gnPexxdZ8aAgevEALw_wcB|
 | Hornos de ecosistema cerrado (ej. Xiaomi Smart Oven) | Horno completo | Recetas desde la app, control remoto. | Requieren conexión a la nube; sin almacenamiento local de recetas para operar sin internet. Precio elevado. | https://es.banggood.com/XIAOMI-Mijia-MKX02M-Electric-Oven-1300W-12L-Mijia-APP-Support-Multifunction-Countertop-Oven-p-1826801.html?akmClientCountry=AR&a=1796914453.2227&cur_warehouse=CN |
 
-> ⚠️ **Pendiente:** agregar el link a cada producto y, si se puede, el precio de referencia.
 
 ### 1.4 Justificación del enfoque técnico
 
