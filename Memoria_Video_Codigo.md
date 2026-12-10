@@ -264,7 +264,6 @@ Los comandos con parámetros (`SET`, `REC` y `RUN`) se escribieron en el cuadro 
 </p>
 <p align="center"><em>Figura 2.1: Ejemplo de vista desde terminal del la APP durante la configuración de una cocción.</em></p>
 
-> ⚠️ **Pendiente:** agregar una captura de la terminal durante una cocción como figura 2.1. Si se llega a hacer una app propia (por ejemplo, en MIT App Inventor [8]), describirla acá.
 
 #### 2.3.6 Buzzer TMB12A03
 
@@ -354,7 +353,7 @@ El esquema completo se presenta en la figura 3.1. Los criterios de diseño de ca
 <img width="90%" alt="esquema_electrico" src="imagenes/memoria/esquema_electrico.png" />
 </p>
 
-<p align="center"><em>Figura 3.1: Esquema eléctrico del controlador. [completar descripción]</em></p>
+<p align="center"><em>Figura 3.1: Esquema eléctrico del controlador. </em></p>
 
 > ⚠️ **Pendiente:** exportar el esquemático del proyecto de KiCad del PCB (subsección 3.2.6) a `imagenes/memoria/esquema_electrico.png`. Agregar también vistas del cableado como en el libro de la materia [9].
 
@@ -708,8 +707,6 @@ Cada módulo se probó primero por separado en protoboard. Los resultados se pre
 
 Los videos de las primeras pruebas en protoboard, presentados junto con el informe de avance, están en [esta carpeta de Google Drive](https://drive.google.com/drive/folders/1ZyYUTGAAnOTyrctYwx_wdTOUeB4koOtX) (acceso con cuenta FIUBA).
 
-> ⚠️ **Pendiente:** agregar fotos de los ensayos (pauta: "es muy importante que haya fotografías que sirvan de evidencia"). Si la carpeta de Drive se mantiene como evidencia, confirmar que los docentes tengan acceso.
-
 ### 4.2 Pruebas funcionales del firmware
 
 Antes de contar con el *hardware* armado, la lógica se verificó con una simulación en PC (`test_pc/`). En ella se compilaron las tareas del *firmware* reemplazando las funciones de la HAL por versiones simuladas (ADC, UART, Flash y GPIO), y se ejecutaron escenarios automáticos. Los resultados se presentan en la tabla 4.2.
@@ -995,9 +992,9 @@ Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado s
 
 [4] Hitachi, *HD44780U (LCD-II) Dot Matrix Liquid Crystal Display Controller/Driver*. [completar URL]
 
-[5] [completar: hoja de datos de la NTC 100 kΩ B3950 utilizada]
+[5] Transfer Multisort Elektronik. (s. f.). NTCM-100K-B3950: NTC thermistor datasheet [Hoja de datos]. TME. https://www.tme.eu/Document/f9d2f5e38227fc1c7d979e546ff51768/NTCM-100K-B3950.pdf
 
-[6] Jinan Huamao Technology, *HM Bluetooth module datasheet (HM-10)*. [completar URL]
+[6] Jinan Huamao Technology, *HM Bluetooth module datasheet (HM-10)*.
 
 [7] K. Morich, *Serial Bluetooth Terminal* (aplicación para Android). [Online]. Available: https://play.google.com/store/apps/details?id=de.kai_morich.serial_bluetooth_terminal
 
