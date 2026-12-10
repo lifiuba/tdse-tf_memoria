@@ -256,9 +256,13 @@ Como interfaz móvil se usó la aplicación Serial Bluetooth Terminal [7] para A
 - Conexión: menú *Devices*, pestaña *Bluetooth LE*, y selección del módulo.
 - Envío: fin de línea LF (`\n`), que es el que el *firmware* espera para procesar cada comando.
 - Recepción: fin de línea CR+LF, que es con el que el horno termina sus mensajes.
-- Macros: M1 `START`, M2 `PAUSE`, M3 `STOP` y M4 `STATUS`.
+- Macros: M1 `START`, M2 `PAUSE`, M3 `STOP` y M4 `STATUS`. (en los ejemplos no se utilizan, sino la consola, el modo de uso queda a gusto del consumidor)
 
 Los comandos con parámetros (`SET`, `REC` y `RUN`) se escribieron en el cuadro de texto de la aplicación.
+<p align="center">
+<img width="1080" height="2400" alt="Screenshot_20261125-184705" src="https://github.com/user-attachments/assets/2d7281b6-8145-4c77-b049-bc905a2c5d95" />
+</p>
+<p align="center"><em>Figura 2.1: Ejemplo de vista desde terminal del la APP durante una cocción.</em></p>
 
 > ⚠️ **Pendiente:** agregar una captura de la terminal durante una cocción como figura 2.1. Si se llega a hacer una app propia (por ejemplo, en MIT App Inventor [8]), describirla acá.
 
