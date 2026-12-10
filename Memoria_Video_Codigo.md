@@ -969,7 +969,7 @@ Si realmente se fuera a implementar un prototipo real para salir al mercado, se 
 
 ## Capítulo 6: Uso de herramientas de IA
 
-Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado se revisó, compiló y probó en la placa por el grupo, y varias decisiones (Flash interna, LEDs en lugar de relés, ESC en dos pasos, eliminación del cuarto botón) las tomó el grupo y se le indicaron a la herramienta. Los usos principales fueron:
+Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado se revisó, compiló y probó en la placa por el grupo, y varias decisiones (Flash interna, LEDs en lugar de relés, ESC en dos pasos, eliminación del cuarto botón) las tomó el grupo y se le indicaron a la herramienta. Los usos principales y comunes a todos los estudiantes fueron:
 
 - Redacción y revisión de los documentos de entrega: borrador del Informe de Avance a partir de la propuesta y esqueleto de esta memoria.
 - Generación del proyecto base de *firmware*, uniendo la arquitectura del TP3 con el ADC y el PWM del TP4 y agregando las tareas nuevas, siguiendo el estilo de código de la materia.
@@ -983,7 +983,7 @@ Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado s
 
 | Integrante | Uso de IA |
 | :--- | :--- |
-| Del Cioppo, Matías | [completar] |
+| Del Cioppo, Matías | Se utilizó Gemini para investigar modelos exactos comparables con el prototipo a desarrollar. Además de asistencia con la creación del diagrama de bloques realizado en python con graphviz. Finalmente se usó para determinar que tipo de buzzer y sensor térmico convenían comprar para la aplicación pensada (además de la consulta a los docentes del curso).|
 | Ferrua, Luciano Andrés | [completar] |
 | Franco, Lautaro Ignacio | [completar] |
 
