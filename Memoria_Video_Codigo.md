@@ -112,7 +112,7 @@ El sistema se organizó en tres grupos de módulos alrededor del microcontrolado
 
 <p align="center"><em>Figura 1.1: Diagrama en bloques general del controlador de horno. A la izquierda, las entradas (botones, dip switches, potenciómetro y sensor de temperatura); al centro, la NUCLEO-F103RB; a la derecha, las salidas (LCD, buzzer, LEDs y etapa de potencia) y abajo la comunicación BLE y la memoria no volátil.</em></p>
 
-> ⚠️ **Pendiente:** la figura 1.1 es la de [PROPUESTA.md](PROPUESTA.md). Todavía muestra el teclado 4×3, la EEPROM externa y los relés. Decidir si se deja tal cual (como diagrama "de la idea") o si se actualiza con lo que quedó finalmente: 3 botones + B1, Flash interna y LEDs en lugar de relés.
+Se aclara que este es el diagrama original, para ver el finalmente implementado ver la Figura 3.1 en la sección de Diseño e Implementación.
 
 ### 1.3 Productos comerciales disponibles
 
