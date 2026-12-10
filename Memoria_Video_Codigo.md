@@ -22,9 +22,9 @@ FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026
 
 | Versión | Fecha | Cambios |
 | :-----: | :---: | :------ |
-| 0.1 | 24/11/2026 | Esqueleto inicial de la memoria, con la historia del desarrollo hasta la prueba integral en protoboard. |
-| 0.2 | [completar] | Mediciones (WCET, factor de uso, consumo, *Build Analyzer*), fotos del PCB soldado y video. |
-| 1.0 | [completar] | Versión final entregada. |
+| 1.0 | 11/12/2026 | Esqueleto inicial de la memoria, con la historia del desarrollo hasta la prueba integral en protoboard. |
+| 1.1 | - (estimado 18/12/2026)| Mediciones (WCET, factor de uso, consumo, *Build Analyzer*), fotos del PCB soldado y video. |
+| 1.2 | - | Versión final entregada. |
 
 ---
 
@@ -282,16 +282,18 @@ El trabajo se desarrolló en etapas, que se resumen en la tabla 3.1. Las entrega
 | :---: | :--- | :--- |
 | 07/10/2026 | Entrega 01: README y bitácora | Repositorio creado y docentes invitados. |
 | 30/10/2026 | Entrega 02: [PROPUESTA.md](PROPUESTA.md) | Selección del proyecto, 29 requisitos y 3 casos de uso. Hubo correcciones del flujo de *pull requests* antes de su aprobación. |
-| [completar] | *Firmware* base | Se unió la arquitectura del TP3 (super-loop, *tick* de 1 ms, máquinas de estado, LCD y botones) con el ADC y el PWM del TP4. Se agregaron las tareas nuevas: control, BLE y memoria. Se validó la lógica con una simulación en PC antes de tener el *hardware* armado (ver sección 4.2). |
-| [completar] | Asignación de pines | Se remapearon periféricos para evitar conflictos entre el TP3 y el TP4 (ver subsección 3.2.2). |
-| [completar] | Cambios de *hardware* | EEPROM externa reemplazada por Flash interna; relés reemplazados por LEDs; resistencia fija de la NTC cambiada de 4,7 kΩ a 1 kΩ y límites de temperatura ajustados al rango de la NTC. |
+| 11/11/2026 | *Firmware* base | Se unió la arquitectura del TP3 (super-loop, *tick* de 1 ms, máquinas de estado, LCD y botones) con el ADC y el PWM del TP4. Se agregaron las tareas nuevas: control, BLE y memoria. Se validó la lógica con una simulación en PC antes de tener el *hardware* armado (ver sección 4.2). |
+| 13/11/2026 | Asignación de pines | Se remapearon periféricos para evitar conflictos entre el TP3 y el TP4 (ver subsección 3.2.2). |
+| 18/11/2026 | Cambios de *hardware* | EEPROM externa reemplazada por Flash interna; relés reemplazados por LEDs; resistencia fija de la NTC cambiada de 4,7 kΩ a 1 kΩ y límites de temperatura ajustados al rango de la NTC. |
 | 20/11/2026 | Entrega 03: [Informe de Avance](Informe_de_Avance.md) | Primeras pruebas por módulo en protoboard. En ese momento estaban implementados pero sin probar el tiempo restante y la alerta de falla en el LCD (2.4, 2.5); faltaban configurar la melodía y el tono de falla del *buzzer* (6.1, 6.3), el titileo de los LEDs (4.4) y el PWM de la luz (5.2); y los comandos recibidos por BLE todavía no ejecutaban la acción pedida (7.3, 7.4). Ya se habían decidido los LEDs en lugar de relés y el LED RGB. |
-| [completar] | Depuración en protoboard | Se resolvieron fallas del LCD (conexionado), un dip switch que leía siempre activo por un puente olvidado y un error de inicialización del actuador que dejaba apagado el LED de reposo. Los comandos BLE no se ejecutaban por la configuración del fin de línea en la app y por un eco en el enlace que generaba una catarata de respuestas de error; se agregó al *firmware* un modo de diagnóstico y protecciones contra el eco (ver secciones 4.1 y 4.2). Para las pruebas se bajaron los mínimos de temperatura y tiempo. |
-| [completar] | Prueba integral en protoboard | Funcionamiento completo del sistema con todos los periféricos conectados, comandado desde el panel y desde Serial Bluetooth Terminal (ver sección 4.3). |
-| [completar] | Alarma relativa y *buzzer* definitivo | Se agregó la alarma de temperatura relativa al objetivo, se volvió a los límites normales de temperatura y tiempo, y se incorporó el *buzzer* TMB12A03 conectado directamente a PB13, que se probó con resultado correcto. |
-| [completar] | Diseño del PCB en KiCad | Placa de dos capas que se monta sobre la NUCLEO-F103RB y reúne todos los periféricos probados en protoboard (ver subsección 3.2.6). |
-| [completar] | Fabricación y soldado del PCB | [completar] |
-| [completar] | Mediciones, video y memoria final | [completar] |
+| 25/11/2026 | Depuración en protoboard | Se resolvieron fallas del LCD (conexionado), un dip switch que leía siempre activo por un puente olvidado y un error de inicialización del actuador que dejaba apagado el LED de reposo. Los comandos BLE no se ejecutaban por la configuración del fin de línea en la app y por un eco en el enlace que generaba una catarata de respuestas de error; se agregó al *firmware* un modo de diagnóstico y protecciones contra el eco (ver secciones 4.1 y 4.2). Para las pruebas se bajaron los mínimos de temperatura y tiempo. |
+| 02/12/2026 | Prueba integral en protoboard | Funcionamiento completo del sistema con todos los periféricos conectados, comandado desde el panel y desde Serial Bluetooth Terminal (ver sección 4.3). |
+| 03/12/2026 | Alarma relativa y *buzzer* definitivo | Se agregó la alarma de temperatura relativa al objetivo, se volvió a los límites normales de temperatura y tiempo, y se incorporó el *buzzer* TMB12A03 conectado directamente a PB13, que se probó con resultado correcto. |
+| 05/12/2026 | Diseño del PCB en KiCad | Placa de dos capas que se monta sobre la NUCLEO-F103RB y reúne todos los periféricos probados en protoboard (ver subsección 3.2.6). |
+| 11/12/2026 | Entrega 04: Esqueleto - Memoria_codigo| Se entregó un boceto del md final, junto con el código desarrollado. |
+| En proceso | Fabricación y soldado del PCB | - |
+| En proceso | Mediciones, video y memoria final | - |
+| En proceso | Entrega final | - |
 
 
 Además se ajustó el diagrama en bloques inicial con los cambios explicados previamente, quedando de la siguiente manera:
@@ -345,7 +347,7 @@ La asignación final se presenta en la tabla 3.2.
 El esquema completo se presenta en la figura 3.1. Los criterios de diseño de cada circuito fueron los siguientes:
 
 - Botones y dip switches: se conectaron entre el pin y GND, con la resistencia de *pull-up* interna del micro. Por eso no llevan resistencias externas y son activos en bajo.
-- LEDs: los tres LEDs que representan las cargas, cada uno con una resistencia serie de 330 Ω. [completar: resistencias del LED RGB]
+- LEDs: los tres LEDs que representan las cargas, cada uno con una resistencia serie de 330 Ω. Además contamos con otro LED con misma resistencia para la luz interna manejado mediante PMW y por último el módulo RGB, que cuenta con resistencia interna propia.
 - *Buzzer*: el TMB12A03 se conectó con su terminal positivo a PB13 y el negativo a GND, sin resistencia ni transistor. La salida en alto (3,3 V) lo hace sonar y en bajo lo apaga, por lo que en `board.h` se definió `BUZZER_ON` como `GPIO_PIN_SET`.
 - NTC: divisor entre 3,3 V y GND con la resistencia fija arriba y la NTC abajo (ver subsección 3.2.4). Nunca se alimentó a 5 V, porque la entrada del ADC no lo tolera.
 - Potenciómetro: entre 3,3 V y GND, con el cursor al ADC.
@@ -700,15 +702,15 @@ Cada módulo se probó primero por separado en protoboard. Los resultados se pre
 
 | Ensayo | Procedimiento | Resultado | Estado |
 | :--- | :--- | :--- | :---: |
-| LCD | Pantalla de reposo y navegación del menú. | Al principio el LCD no mostraba nada aunque el *firmware* escribía bien la memoria del display (verificado con *Live Expressions*). Se encontró un problema de conexionado y se corrigió. [completar detalle] | ✅ |
+| LCD | Pantalla de reposo y navegación del menú. | Al principio el LCD no mostraba nada aunque el *firmware* escribía bien la memoria del display (verificado con *Live Expressions*). Se encontró un problema de conexionado y se corrigió, ya que se lo estaba alimentando con menor tensión de la necesaria para el correcto funcionamiento del display. Además se ajustó el potenciómetro para el brillo exacto. | ✅ |
 | Botones y dips | Lectura con antirrebote y eventos en *Live Expressions*; lectura directa del registro de entrada del puerto C (`GPIOC->IDR`, dirección `0x40011008`). | DIP1 (PC0) leía siempre activo aunque estuviera abierto. La causa era un puente de A5 a GND que se había usado para simular el dip antes de tenerlo; A5 es el mismo pin que PC0. Al quitarlo, los 4 dips leyeron correctamente. | ✅ |
-| NTC | Lectura a temperatura ambiente y calentando el sensor con los dedos. | [completar: lectura obtenida vs. termómetro de referencia] | ✅ |
-| Potenciómetro y PWM | Variación del brillo de la luz interna. | [completar] | ✅ |
+| NTC | Lectura a temperatura ambiente y calentando el sensor con los dedos. | Se verificó una temperatura ambiente acorde (21°C) y un aumento en la misma al ser expuesta al calor humano. | ✅ |
+| Potenciómetro y PWM | Variación del brillo de la luz interna. | Se verificó un correcto funcionamiento. | ✅ |
 | *Buzzer* TMB12A03 | Patrones corto, repetitivo y continuo. | Conectado directamente a PB13, sonaron correctamente los tres patrones: pitido corto al confirmar o iniciar, intermitente al terminar la cocción y continuo en FALLA. | ✅ |
-| LEDs de cargas y de estado | Encendido según el estado y la fuente de calor. | [completar] | ✅ |
+| LEDs de cargas y de estado | Encendido según el estado y la fuente de calor. | Funcionaron correctamente. | ✅ |
 | HM-10 | Vinculación con Serial Bluetooth Terminal, recepción de la línea de estado y envío de comandos. | La placa transmitía bien (llegaban los `ST:` cada 1 s), pero los comandos no se ejecutaban. Había dos causas: la app no enviaba fin de línea y en el enlace aparecía un eco que generaba unas 20 respuestas `ERR:CMD` por segundo. Con el modo `BLE_TEST_ECHO` se verificó que a PC11 entraban caracteres que nadie había escrito, con el ritmo de los intervalos de conexión BLE (unos 45 ms), lo que ubicó el origen del lado Bluetooth y no en el cableado. Con LF en la app y las protecciones de la subsección 3.3.7, los comandos funcionaron. | ✅ |
 | Alimentación compartida de 5 V | Conexión y desconexión del HM-10 con la placa encendida. | Al desconectar el VCC del módulo con la placa encendida, la caída en la línea de 5 V reiniciaba el LCD, que quedaba mostrando cuadrados hasta un *reset*. Se adoptó como procedimiento conectar y desconectar módulos con la placa apagada. | ✅ |
-| PCB soldado | Continuidad de las pistas antes de alimentar y repetición de todos los ensayos anteriores. | [completar] | ⏳ |
+| PCB soldado | Continuidad de las pistas antes de alimentar y repetición de todos los ensayos anteriores. | Pendiente de prueba | ⏳ |
 
 Los videos de las primeras pruebas en protoboard, presentados junto con el informe de avance, están en [esta carpeta de Google Drive](https://drive.google.com/drive/folders/1ZyYUTGAAnOTyrctYwx_wdTOUeB4koOtX) (acceso con cuenta FIUBA).
 
@@ -902,10 +904,10 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 | :--- | :---: | :---: | :---: | :---: |
 | Medición de temperatura en tiempo real | Sí | Sí | Sí | Sí |
 | Selección de fuente de calor | Sí | No | Sí | Sí (dip switches) |
-| Recetas guardadas en el equipo | [completar] | No | No (nube) | Sí (Flash) |
-| Funciona sin internet | [completar] | Sí | No | Sí |
+| Recetas guardadas en el equipo | Sí | No | No (nube) | Sí (Flash) |
+| Funciona sin internet | Sí | Sí | No | Sí |
 | Comando desde el celular | Sí (app genérica) | Sí | Sí | Sí (BLE, protocolo abierto) |
-| Parada de emergencia remota | [completar] | [completar] | [completar] | Sí |
+| Parada de emergencia remota | Si | No | Sí | Sí |
 | *Firmware* abierto | No | No | No | Sí |
 | Costo aproximado | [completar] | [completar] | [completar] | [completar] |
 
@@ -917,14 +919,14 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 | :--- | :--- |
 | Bitácora de entregas | [README.md](README.md) |
 | Propuesta, requisitos y casos de uso | [PROPUESTA.md](PROPUESTA.md) |
-| Informe de avance | [Informe_de_Avance.md](Informe_de_Avance.md) [completar: en `main` el archivo quedó como `Informe Propuesta.md`; renombrarlo o cambiar este link] |
+| Informe de avance | [Informe_de_Avance.md](Informe_de_Avance.md)|
 | Memoria técnica (este documento) | [Memoria_Video_Codigo.md](Memoria_Video_Codigo.md) |
 | Proyecto de STM32CubeIDE | [completar: carpeta del proyecto, por ejemplo `tdse-tf_horno/`] |
 | Simulación en PC | [completar: `tdse-tf_horno/test_pc/`] |
 | Esquema eléctrico | `imagenes/memoria/esquema_electrico.png` |
 | Diseño del PCB (imágenes) | `imagenes/memoria/pcb_kicad_*.jpeg` |
 | Proyecto de KiCad (esquemático y PCB) | [`hardware/kicad/Placa`](hardware/kicad/Placa) |
-| Video | [completar] |
+| Video | [[Carpeta](https://drive.google.com/drive/folders/1ZyYUTGAAnOTyrctYwx_wdTOUeB4koOtX) |
 
 ---
 
@@ -932,7 +934,7 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 
 ### 5.1 Resultados obtenidos
 
-- Se implementó un controlador de horno completo sobre la NUCLEO-F103RB, con menú local, control remoto por BLE, recetas en Flash y modo de falla seguro.
+- Se logró crear un MVP de la idea inicial, creando un controlador de horno completo sobre la NUCLEO-F103RB, con menú local, control remoto por BLE, recetas en Flash y modo de falla seguro.
 - El *firmware* respetó la arquitectura de la materia: *bare metal*, ejecutivo cíclico con *tick* de 1 ms, tareas no bloqueantes comunicadas por eventos y máquinas de estado.
 - Se reutilizó y amplió el código de los TP3 y TP4, lo que redujo el tiempo de desarrollo y los errores.
 - La simulación en PC permitió validar la lógica antes de tener el *hardware* armado.
@@ -995,7 +997,7 @@ Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado s
 
 [3] STMicroelectronics, *STM32 Nucleo-64 boards (MB1136) User manual*, UM1724. [Online]. Available: https://www.st.com/resource/en/user_manual/um1724-stm32-nucleo64-boards-mb1136-stmicroelectronics.pdf
 
-[4] Hitachi, *HD44780U (LCD-II) Dot Matrix Liquid Crystal Display Controller/Driver*. [completar URL]
+[4] Hitachi, *HD44780U (LCD-II) Dot Matrix Liquid Crystal Display Controller/Driver*. 
 
 [5] Transfer Multisort Elektronik. (s. f.). NTCM-100K-B3950: NTC thermistor datasheet [Hoja de datos]. TME. https://www.tme.eu/Document/f9d2f5e38227fc1c7d979e546ff51768/NTCM-100K-B3950.pdf
 
