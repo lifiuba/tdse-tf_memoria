@@ -759,17 +759,15 @@ La prueba de integración consistió en recorrer los tres casos de uso con todos
 | STOP desde B1, desde la app y con ESC en dos pasos (caso de uso 3) | ✅ | ⏳ |
 | Cambio de la fuente de calor con los dips durante la cocción | ✅ | ⏳ |
 | Falla de sensor (NTC desconectada), alerta en LCD y app, y salida de FAULT | ✅ | ⏳ |
-| Sobretemperatura simulada con el potenciómetro (`ADC_SIMULATE_TEMP_WITH_POT`) | [completar] | ⏳ |
-| Alarma relativa, con los valores de prueba (margen de 3 °C): `SET:20,5`, `START` y NTC calentada por encima de 23 °C durante 3 s | [completar] | ⏳ |
+| Sobretemperatura simulada con el potenciómetro (`ADC_SIMULATE_TEMP_WITH_POT`) | ✅ | ⏳ |
+| Alarma relativa, con los valores de prueba (margen de 3 °C): `SET:20,5`, `START` y NTC calentada por encima de 23 °C durante 3 s | ✅ | ⏳ |
 | Señalización con el *buzzer* en confirmación, fin de cocción y FALLA | ✅ | ⏳ |
 | `START` sin resistencia elegida (respuesta `ERR:NO_HEAT_SOURCE`) | ✅ | ⏳ |
 | Recuperación de la configuración tras un reinicio | ✅ | ⏳ |
 
 En protoboard, todas las pruebas se hicieron con el sistema completo conectado y comandado desde el panel y desde Serial Bluetooth Terminal. Para recorrer los ciclos en poco tiempo se usaron los valores de prueba de la tabla 3.6. Con `SET:30,1` y luego `START`, el horno pasó a precalentamiento; al calentar la NTC con los dedos alcanzó el objetivo, pasó a cocción y terminó al minuto. La secuencia de comandos usada para verificar el enlace fue `STATUS`, `SET:30,1`, `START`, `PAUSE`, `START` y `STOP`, controlando en cada paso la respuesta en la app, el LCD y los LEDs.
 
-> ⚠️ **Pendiente:** revisar esta tabla. Las filas marcadas ✅ en protoboard son las del plan de pruebas que se recorrió; corregir las que no se hayan hecho.
-
-El video del funcionamiento está disponible en: [completar link al video].
+El video del funcionamiento está disponible en [esta carpeta de Google Drive](https://drive.google.com/drive/folders/1ZyYUTGAAnOTyrctYwx_wdTOUeB4koOtX) (acceso con cuenta FIUBA)..
 
 > ⚠️ **Pendiente:** grabar el video (sugerido: encendido, menú, cocción desde el panel con LEDs y LCD, comando desde el celular, STOP y FAULT simulado).
 
@@ -884,8 +882,6 @@ El estado final de cada requisito se presenta en la tabla 4.8, junto con el esta
 | 9.2 | *Tick* de 1 ms, tareas no bloqueantes | 🟢 | 🟡 | Salvo el borrado de página de Flash (ver sección 4.6). |
 | 9.3 | Máquinas de estado | 🟢 | 🟢 | |
 
-> ⚠️ **Pendiente:** revisar cada estado con lo que efectivamente se probó en la prueba integral y sobre el PCB soldado. Estos valores son la propuesta de este borrador.
-
 <p align="center"><em>Tabla 4.9: Referencia de estados.</em></p>
 
 | Estado | Significado |
@@ -956,7 +952,7 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 - [completar]
 
 ### 5.3 Próximos pasos
-
+Si realmente se fuera a implementar un prototipo real para salir al mercado, se debería:
 - Diseñar una segunda versión del PCB que integre el microcontrolador, para no depender de la placa Nucleo.
 - Agregar una etapa de potencia real: relés o SSR (*Solid State Relay*) con *driver* y alimentación propios, aislados del micro.
 - Ajustar el margen de la alarma relativa según la inercia térmica medida en un horno real.
@@ -978,7 +974,6 @@ Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado s
 - Diagnóstico durante las pruebas en protoboard: interpretación de valores de *Live Expressions* y de los registros de los puertos, error de inicialización de `task_actuator`, fallas del LCD, el dip con el puente olvidado y el eco del enlace BLE (con el modo de diagnóstico `BLE_TEST_ECHO` y las protecciones agregadas a `task_ble`).
 - Explicación del funcionamiento del HM-10 (BLE, servicio `FFE0`, paquetes de 20 bytes) y elección de la app de prueba.
 - Diseño e implementación de la alarma de temperatura relativa al objetivo, y su verificación en la simulación en PC.
-- Diagnóstico de problemas con los *pull requests* de GitHub en las entregas.
 
 > ⚠️ **Pendiente:** cada integrante debería agregar su uso individual (como en el ejemplo de la pauta), y aclarar qué partes se escribieron o modificaron a mano.
 
