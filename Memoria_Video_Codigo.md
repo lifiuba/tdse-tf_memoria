@@ -293,6 +293,12 @@ El trabajo se desarrolló en etapas, que se resumen en la tabla 3.1. Las entrega
 | [completar] | Fabricación y soldado del PCB | [completar] |
 | [completar] | Mediciones, video y memoria final | [completar] |
 
+
+Además se ajustó el diagrama en bloques inicial con los cambios explicados previamente, quedando de la siguiente manera:
+<p align="center">
+<img width="3600" height="1661" alt="diagrama_bloques_horno" src="https://github.com/user-attachments/assets/5f16de54-6082-400d-a4cd-b924507c866c" />
+<p align="center"><em>Figura 3.1: Diagrama en bloques - Enumeración perifericós y conexiones.</em></p>
+
 ### 3.2 Diseño de hardware
 
 #### 3.2.1 Criterio de interconexión y montaje
