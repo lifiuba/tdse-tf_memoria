@@ -262,7 +262,7 @@ Los comandos con parámetros (`SET`, `REC` y `RUN`) se escribieron en el cuadro 
 <p align="center">
 <img width="1080" height="2400" alt="Screenshot_20261125-184705" src="https://github.com/user-attachments/assets/2d7281b6-8145-4c77-b049-bc905a2c5d95" />
 </p>
-<p align="center"><em>Figura 2.1: Ejemplo de vista desde terminal del la APP durante una cocción.</em></p>
+<p align="center"><em>Figura 2.1: Ejemplo de vista desde terminal del la APP durante la configuración de una cocción.</em></p>
 
 > ⚠️ **Pendiente:** agregar una captura de la terminal durante una cocción como figura 2.1. Si se llega a hacer una app propia (por ejemplo, en MIT App Inventor [8]), describirla acá.
 
