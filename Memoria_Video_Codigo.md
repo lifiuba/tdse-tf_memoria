@@ -8,7 +8,7 @@
 
 FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026-2doC - Curso 1 - Grupo 02
 
-> ⚠️ **Aclaración para el corrector:** este documento es el esqueleto de la memoria. Todo lo que falta medir, documentar y/o fotografiar está marcado como pendiente, será completado una vez se cuente con el PCB, ya que el mismo es necesario para realizar lo pedido.
+**Aclaración:** este documento es el esqueleto de la memoria_video_codigo.md final. Todo lo que falta medir, documentar y/o fotografiar está marcado como pendiente, será completado una vez se cuente con el PCB, ya que el mismo es necesario para realizar lo pedido.
 
 ### Autores
 
