@@ -965,7 +965,7 @@ Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado s
 | Integrante | Uso de IA |
 | :--- | :--- |
 | Del Cioppo, Matías | Se utilizó Gemini para investigar modelos exactos comparables con el prototipo a desarrollar. Además de asistencia con la creación del diagrama de bloques realizado en python con graphviz. Finalmente se usó para determinar que tipo de buzzer y sensor térmico convenían comprar para la aplicación pensada (además de la consulta a los docentes del curso).|
-| Ferrua, Luciano Andrés | [completar] |
+| Ferrua, Luciano Andrés | Por el momento, nada extra a los usos comunes del grupo. |
 | Franco, Lautaro Ignacio | [completar] |
 
 Todos los usos descriptos previamente fueron revisados y corregidos manualmente por los estudiantes para garantizar que el trabajo final cumpla con los requisitos de la materia.
