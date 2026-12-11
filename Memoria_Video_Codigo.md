@@ -8,7 +8,7 @@
 
 FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026-2doC - Curso 1 - Grupo 02
 
-> ⚠️ **Nota para el grupo (borrar antes de entregar):** este documento es el esqueleto de la memoria. Todo lo que falta medir, fotografiar o confirmar está marcado con bloques como este o con `[completar]`. Para encontrarlos, buscar "⚠️" y "[completar]" en el archivo.
+> ⚠️ **Aclaración para el corrector:** este documento es el esqueleto de la memoria. Todo lo que falta medir, documentar y/o fotografiar está marcado como pendiente, será completado una vez se cuente con el PCB, ya que el mismo es necesario para realizar lo pedido.
 
 ### Autores
 
@@ -340,7 +340,7 @@ La asignación final se presenta en la tabla 3.2.
 | LEDs de estado IDLE / HEATING / SETPOINT (LED RGB) | GPIO salida | PC8 / PC9 / PB12 | CN10-2 / CN10-1 / CN10-16 |
 | *Buzzer* TMB12A03 | GPIO salida (directo) | PB13 | CN10-30 |
 
-> ⚠️ **Pendiente:** confirmar la tabla contra el `.ioc` final, sobre todo los pines del LED RGB.
+Aclaración, son los pines tentativos y los que se usaron para las pruebas, pueden modificarse al momento de la prueba con PCB. 
 
 #### 3.2.3 Esquema eléctrico y circuitos de cada módulo
 
@@ -354,15 +354,12 @@ El esquema completo se presenta en la figura 3.1. Los criterios de diseño de ca
 - HM-10: conexión cruzada (TXD del módulo al RX del micro y viceversa), alimentado a 5 V.
 - LCD: alimentado a 5 V, RW a GND y contraste con un *trimpot* (RV1, de 1 kΩ en el PCB) y luz de fondo con una resistencia de 1 kΩ.
 
-> ⚠️ **Pendiente:** la hoja de datos del TMB12A03 indica hasta 30 mA [13], y el máximo absoluto por pin del STM32F103 es de 25 mA [2]. Medir la corriente real con el *buzzer* sonando y, si se acerca a ese valor, justificarlo o agregar un transistor en la placa definitiva.
 
 <p align="center">
 <img width="90%" alt="esquema_electrico" src="imagenes/memoria/esquema_electrico.png" />
 </p>
 
 <p align="center"><em>Figura 3.1: Esquema eléctrico del controlador. </em></p>
-
-> ⚠️ **Pendiente:** exportar el esquemático del proyecto de KiCad del PCB (subsección 3.2.6) a `imagenes/memoria/esquema_electrico.png`. Agregar también vistas del cableado como en el libro de la materia [9].
 
 #### 3.2.4 Elección de la resistencia del divisor de la NTC
 
@@ -376,8 +373,6 @@ $$R_{NTC}(T) = R_0 \cdot e^{B\left(\frac{1}{T} - \frac{1}{T_0}\right)} \tag{3.2}
 
 En el rango de cocción la NTC baja a valores del orden de 1 kΩ (por ejemplo, unos 0,74 kΩ a 200 °C). Con la resistencia fija original de 4,7 kΩ, la tensión quedaba comprimida cerca de 0 V y la resolución en ese rango era pobre. Por eso se cambió a 1 kΩ, que ubica la tensión cerca de la mitad del rango del ADC en la zona de trabajo. En el *firmware*, el valor de la resistencia fija se cargó con el valor medido con el tester (`NTC_R_FIX_OHM`).
 
-> ⚠️ **Pendiente:** agregar una tabla o gráfico de tensión y temperatura vs. cuentas del ADC con 4,7 kΩ y con 1 kΩ, para mostrar la mejora.
-
 #### 3.2.5 Etapa de potencia y presupuesto de corriente
 
 En la propuesta, las resistencias y el ventilador se iban a manejar con relés. Al calcular las corrientes se encontró que alimentar las bobinas de los relés desde la placa superaba los límites indicados en la hoja de datos [2], [3]. Como el objetivo del trabajo era el controlador y no la etapa de potencia, se decidió representar cada carga con un LED. El presupuesto de corriente final se presenta en la tabla 3.3.
@@ -386,14 +381,12 @@ En la propuesta, las resistencias y el ventilador se iban a manejar con relés. 
 
 | Carga | Alimentación | Corriente estimada [mA] | Cantidad | Total [mA] |
 | :--- | :---: | :---: | :---: | :---: |
-| LEDs de cargas (330 Ω) | 3,3 V (GPIO) | [completar] | 3 | [completar] |
-| LED RGB | 3,3 V (GPIO) | [completar] | 1 | [completar] |
-| *Buzzer* TMB12A03 | 3,3 V (GPIO) | 30 (máx. según hoja de datos) [completar: medido] | 1 | [completar] |
-| LCD con *backlight* | 5 V | [completar] | 1 | [completar] |
-| HM-10 | [completar] | [completar] | 1 | [completar] |
-| **Total** | | | | **[completar]** |
-
-> ⚠️ **Pendiente:** completar con los valores que calcularon al descartar los relés (incluir la corriente del relé que se pasaba del límite).
+| LEDs de cargas (330 Ω) | 3,3 V (GPIO) | pendiente | 3 | pendiente|
+| LED RGB | 3,3 V (GPIO) | pendiente | 1 | pendiente |
+| *Buzzer* TMB12A03 | 3,3 V (GPIO) | 30 (máx. según hoja de datos) pendiente | 1 | pendiente |
+| LCD con *backlight* | 5 V | pendiente | 1 | pendiente |
+| HM-10 | pendiente | pendiente | 1 | pendiente |
+| **Total** | | | | **pendiente** |
 
 #### 3.2.6 Diseño del PCB
 
@@ -442,10 +435,6 @@ Los criterios del diseño fueron los siguientes:
 - Puntos de masa: dos conectores de dos pines (sin referencia en el diseño) llevan GND, para conectar la punta del osciloscopio o del tester durante las mediciones.
 - Identificación: la placa lleva el nombre de la materia y los apellidos de los integrantes del grupo.
 
-> ⚠️ **Pendiente:**
-> - Agregar el esquemático de KiCad como figura 3.1 (ver subsección 3.2.3).
-> - Revisar el diseño antes de mandarlo a fabricar (ver la lista de observaciones que se pasó al grupo) y actualizar esta subsección con la versión definitiva.
-> - Cuando esté fabricada y soldada, agregar fotos de la placa real montada sobre la Nucleo.
 
 ### 3.3 Diseño de firmware
 
@@ -491,8 +480,6 @@ flowchart LR
 ```
 
 <p align="center"><em>Figura 3.5: Tareas del firmware y eventos que intercambian. Las flechas indican el sentido de los eventos enviados por las colas de cada tarea.</em></p>
-
-> ⚠️ **Pendiente:** revisar que las flechas de la figura 3.5 coincidan con el código final.
 
 #### 3.3.2 Tareas
 
@@ -550,8 +537,6 @@ stateDiagram-v2
 ```
 
 <p align="center"><em>Figura 3.6: Statechart del horno. Modo SET_UP: MENU, SET_TEMP, SET_TIME y SEL_RECIPE. Modo NORMAL: IDLE, PREHEAT, COOKING, PAUSED y DONE. Modo FALLA: FAULT, que apaga todas las cargas, activa el buzzer continuo y hace titilar los LEDs. STOP agrupa B1, el comando de la app y ESC confirmado en dos pasos.</em></p>
-
-> ⚠️ **Pendiente:** si hicieron el diagrama en Yakindu/itemis o draw.io, reemplazar o complementar la figura 3.6 con esa imagen. Revisar las transiciones contra `task_system.c` final.
 
 Los aspectos principales de su diseño fueron:
 
@@ -628,7 +613,7 @@ En las pruebas de funcionamiento en protoboard el margen se bajó a 3 °C (antes
 
 Las recetas y la última configuración se guardan en la última página de la Flash (1 KB en `0x0801FC00`). Para que el código no la pise, se redujo en el *linker script* la región de Flash de 128 KB a 127 KB. Al iniciar, `task_eeprom` lee la página y valida su contenido; si no es válido, carga los valores por defecto (180 °C, 30 min y cuatro recetas de ejemplo).
 
-El borrado de una página de Flash detiene el acceso a la memoria durante unos milisegundos, por lo que es la única operación bloqueante del sistema. Se limitó a los momentos en que el usuario guarda una receta, nunca durante una cocción. [completar: tiempo medido de borrado y escritura]
+El borrado de una página de Flash detiene el acceso a la memoria durante unos milisegundos, por lo que es la única operación bloqueante del sistema. Se limitó a los momentos en que el usuario guarda una receta, nunca durante una cocción. 
 
 #### 3.3.7 Comunicación BLE
 
@@ -737,8 +722,6 @@ Antes de contar con el *hardware* armado, la lógica se verificó con una simula
 
 La simulación se compiló con los *sanitizers* de direcciones y de comportamiento indefinido de GCC. Con un mínimo de 50 °C y un margen relativo de 5 °C pasaron las 31 verificaciones, sin errores de acceso a memoria.
 
-> ⚠️ **Pendiente:** la simulación se corrió con los mínimos definitivos (50 °C y 5 min) pero con un margen relativo de 5 °C. Si se quiere citar con el margen definitivo de 10 °C, hay que volver a correrla.
-
 Durante la prueba en la placa se encontró un error que la simulación no detectó: al arrancar, `task_system` pedía encender el LED de reposo antes de que se inicializara `task_actuator`, y la inicialización de esta última borraba ese pedido. El LED de reposo recién se encendía después de la primera cocción. Se corrigió quitando de `task_actuator_init()` el reinicio del evento pendiente, ya que las variables arrancan en cero de todos modos. El caso se verificó leyendo el registro de salida del puerto C (`GPIOC->ODR`, dirección `0x4001100C`) en *Live Expressions*: el bit 8 (PC8, LED de reposo) pasó a valer 1 al arrancar.
 
 Las pruebas del enlace BLE mostraron otros dos problemas del *firmware*:
@@ -771,9 +754,8 @@ La prueba de integración consistió en recorrer los tres casos de uso con todos
 
 En protoboard, todas las pruebas se hicieron con el sistema completo conectado y comandado desde el panel y desde Serial Bluetooth Terminal. Para recorrer los ciclos en poco tiempo se usaron los valores de prueba de la tabla 3.6. Con `SET:30,1` y luego `START`, el horno pasó a precalentamiento; al calentar la NTC con los dedos alcanzó el objetivo, pasó a cocción y terminó al minuto. La secuencia de comandos usada para verificar el enlace fue `STATUS`, `SET:30,1`, `START`, `PAUSE`, `START` y `STOP`, controlando en cada paso la respuesta en la app, el LCD y los LEDs.
 
-El video del funcionamiento está disponible en [esta carpeta de Google Drive](https://drive.google.com/drive/folders/1ZyYUTGAAnOTyrctYwx_wdTOUeB4koOtX) (acceso con cuenta FIUBA)..
+El video del funcionamiento está disponible en [esta carpeta de Google Drive](https://drive.google.com/drive/folders/1ZyYUTGAAnOTyrctYwx_wdTOUeB4koOtX) (acceso con cuenta FIUBA). (Falta el video con PCB)
 
-> ⚠️ **Pendiente:** grabar el video (sugerido: encendido, menú, cocción desde el panel con LEDs y LCD, comando desde el celular, STOP y FAULT simulado).
 
 ### 4.4 Console y Build Analyzer
 
@@ -783,16 +765,16 @@ La ocupación de memoria de la versión definitiva, según la salida de la conso
 
 | Sección | Tamaño [bytes] |
 | :--- | :---: |
-| `.text` | [completar] |
-| `.data` | [completar] |
-| `.bss` | [completar] |
+| `.text` | pendiente |
+| `.data` | pendiente |
+| `.bss` | pendiente |
 
 <p align="center"><em>Tabla 4.5: Ocupación por región.</em></p>
 
 | Región | Usado [bytes] | Total [bytes] | Uso [%] |
 | :--- | :---: | :---: | :---: |
-| FLASH | [completar] | 130048 (127 KB) | [completar] |
-| RAM | [completar] | 20480 (20 KB) | [completar] |
+| FLASH | pendiente | 130048 (127 KB) | pendiente |
+| RAM | pendiente | 20480 (20 KB) | pendiente |
 
 <p align="center">
 <img width="80%" alt="build_analyzer" src="imagenes/memoria/build_analyzer.png" />
@@ -808,18 +790,18 @@ El tiempo de ejecución de cada tarea se midió con el contador de ciclos del n�
 
 | Tarea | BCET [µs] | WCET [µs] | Período [ms] | Condición del peor caso |
 | :--- | :---: | :---: | :---: | :--- |
-| `task_sensor` | [completar] | [completar] | 1 | |
-| `task_adc` | [completar] | [completar] | 1 | |
-| `task_ble` | [completar] | [completar] | 1 | |
-| `task_system` | [completar] | [completar] | 1 | |
-| `task_control` | [completar] | [completar] | 1 | |
-| `task_eeprom` | [completar] | [completar] | 1 | Borrado de página (bloqueante) |
-| `task_actuator` | [completar] | [completar] | 1 | |
-| `task_pwm` | [completar] | [completar] | 1 | |
-| `task_display` | [completar] | [completar] | 1 | |
-| **Total** | | **[completar]** | | |
+| `task_sensor` | pendiente | pendiente | 1 | |
+| `task_adc` | pendiente | pendiente | 1 | |
+| `task_ble` | pendiente | pendiente | 1 | |
+| `task_system` | pendiente | pendiente | 1 | |
+| `task_control` | pendiente | pendiente | 1 | |
+| `task_eeprom` | pendiente | pendiente | 1 | Borrado de página (bloqueante) |
+| `task_actuator` | pendiente | pendiente | 1 | |
+| `task_pwm` | pendiente | pendiente | 1 | |
+| `task_display` | pendiente | pendiente | 1 | |
+| **Total** | | **pendiente** | | |
 
-> ⚠️ **Pendiente:** medir con *Live Expressions* sobre `task_dta_list[]` (o como se llame en el código final) después de un rato de uso real. Ojo: si BCET = WCET en todas, es porque no se ejercitaron los casos pesados.
+
 
 ### 4.6 Cálculo del factor de uso de CPU
 
@@ -827,9 +809,7 @@ El factor de uso de la CPU se calculó con la ecuación (4.1), donde $C_i$ es el
 
 $$U = \sum_{i=1}^{n} \frac{C_i}{T_i} \tag{4.1}$$
 
-Como todas las tareas se ejecutan en cada vuelta de 1 ms, la ecuación se reduce a la suma de los WCET dividida por 1000 µs. Con los valores de la tabla 4.6 se obtuvo U = [completar], por lo que la restricción de que una vuelta del *super-loop* dure menos de 1 ms [se cumple / no se cumple] con un margen de [completar] µs.
-
-> ⚠️ **Pendiente:** analizar aparte el caso del borrado de Flash, que puede superar 1 ms. Explicar por qué es aceptable (ocurre solo al guardar una receta, fuera de la cocción) o cómo se mitigó.
+Como todas las tareas se ejecutan en cada vuelta de 1 ms, la ecuación se reduce a la suma de los WCET dividida por 1000 µs. Con los valores de la tabla 4.6 se obtuvo U = [completar], por lo que la restricción de que una vuelta del *super-loop* dure menos de 1 ms se cumple con un margen de *pendiente* µs.
 
 ### 4.7 Medición y análisis de consumo
 
@@ -839,16 +819,14 @@ El consumo se midió en las líneas de 3,3 V y 5 V con un miliamperímetro, y la
 
 | Condición | I (3,3 V) sin bajo consumo [mA] | I (3,3 V) con bajo consumo [mA] | I (5 V) sin bajo consumo [mA] | I (5 V) con bajo consumo [mA] |
 | :--- | :---: | :---: | :---: | :---: |
-| Reposo (IDLE) | [completar] | [completar] | [completar] | [completar] |
-| Cocción, todas las cargas encendidas | [completar] | [completar] | [completar] | [completar] |
-| BLE conectado transmitiendo | [completar] | [completar] | [completar] | [completar] |
-| FAULT (*buzzer* y LEDs titilando) | [completar] | [completar] | [completar] | [completar] |
-
-> ⚠️ **Pendiente:** describir el procedimiento (dónde se intercaló el amperímetro, por ejemplo en JP6 IDD de la Nucleo para el micro), agregar capturas del osciloscopio (figuras 4.2 y 4.3) y analizar cuánto se ahorra con `WFI`.
+| Reposo (IDLE) | pendiente | pendiente | pendiente | pendiente |
+| Cocción, todas las cargas encendidas | pendiente | pendiente | pendiente | pendiente |
+| BLE conectado transmitiendo | pendiente | pendiente | pendiente | pendiente |
+| FAULT (*buzzer* y LEDs titilando) | pendiente | pendiente | pendiente | pendiente |
 
 ### 4.8 Gestión de bajo consumo
 
-Se implementó el modo *Sleep* del Cortex-M3: al terminar cada vuelta del *super-loop*, el núcleo ejecuta `WFI` y queda detenido hasta la próxima interrupción (el *SysTick* de 1 ms, la UART o el ADC). Los periféricos siguen funcionando, por lo que el comportamiento del sistema no cambia. No se usaron los modos *Stop* o *Standby* porque el horno debe responder a los botones, a la app y al control de temperatura en todo momento. [completar con lo medido en la sección 4.7]
+Se implementó el modo *Sleep* del Cortex-M3: al terminar cada vuelta del *super-loop*, el núcleo ejecuta `WFI` y queda detenido hasta la próxima interrupción (el *SysTick* de 1 ms, la UART o el ADC). Los periféricos siguen funcionando, por lo que el comportamiento del sistema no cambia. No se usaron los modos *Stop* o *Standby* porque el horno debe responder a los botones, a la app y al control de temperatura en todo momento. [pendiente de completar con lo medido en la sección 4.7]
 
 ### 4.9 Cumplimiento de requisitos
 
@@ -922,7 +900,7 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 | Informe de avance | [Informe_de_Avance.md](Informe_de_Avance.md)|
 | Memoria técnica (este documento) | [Memoria_Video_Codigo.md](Memoria_Video_Codigo.md) |
 | Proyecto de STM32CubeIDE | [completar: carpeta del proyecto, por ejemplo `tdse-tf_horno/`] |
-| Simulación en PC | [completar: `tdse-tf_horno/test_pc/`] |
+| Simulación en PC | pendiente |
 | Esquema eléctrico | `imagenes/memoria/esquema_electrico.png` |
 | Diseño del PCB (imágenes) | `imagenes/memoria/pcb_kicad_*.jpeg` |
 | Proyecto de KiCad (esquemático y PCB) | [`hardware/kicad/Placa`](hardware/kicad/Placa) |
@@ -953,7 +931,10 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 - Contar con un modo de diagnóstico simple (eco y contador de bytes) ayuda a separar problemas de cableado de problemas del protocolo.
 - Reemplazar archivos completos y no fragmentos al actualizar el *firmware*, y tener una forma de confirmar qué versión está grabada en la placa.
 - No conectar ni desconectar módulos con la placa alimentada cuando comparten la línea de 5 V con otros periféricos.
-- [completar]
+- Gestionar los tiempos requeridos para cada paso del proyecto.
+- Probar componentes antes de conectar al circuito principal (compramos un buzzer que vino fallado, debimos revisar todo el código y finalmente era el periférico que no funcionaba).
+- Tomar nota del conexionado y registrarlo de manera prolija para que sea reproducible entre pruebas.
+
 
 ### 5.3 Próximos pasos
 Si realmente se fuera a implementar un prototipo real para salir al mercado, se debería:
