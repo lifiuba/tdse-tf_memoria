@@ -96,32 +96,7 @@ El horno responde `OK:<cmd>` o `ERR:<motivo>` (`ERR:CMD`, `ERR:SET`, `ERR:BLE_OF
 El firmware ignora el eco de sus propios mensajes, descarta las líneas con ruido y responde como mucho un `ERR:CMD` por segundo. Para diagnosticar el enlace, `BLE_TEST_ECHO` en `task_ble.c` activa un modo de eco con `PING` periódico.
 - Informa el progreso con `INFO:START`, `INFO:PREHEAT_DONE` e `INFO:DONE`.
 
-## Abrir y compilar
-
-1. En STM32CubeIDE: *File → Import → Existing Projects into Workspace* y elegir esta carpeta.
-2. Abrir `tdse-tf_horno.ioc` si hace falta revisar los pines. Al apretar *Generate Code*, CubeMX regenera `main.c`, `stm32f1xx_hal_msp.c` y `stm32f1xx_it.c`. Todo lo propio está en `app/` o en bloques `USER CODE`.
-3. *Build* y *Debug*. El logger usa semihosting, así que el firmware tiene que correr con el debugger conectado. Para usarlo sin debugger, poner `LOGGER_CONFIG_ENABLE` en 0 en `logger.h`.
-
-Para probar sin la NTC conectada, poner `ADC_SIMULATE_TEMP_WITH_POT` en 1 en `task_adc_attribute.h`. Así el potenciómetro simula la temperatura entre 0 y 300 °C. Si no, el sensor abierto lleva el sistema a FALLA, que es el comportamiento seguro.
-
-## Simulación en PC
-
-`test_pc/` compila las tareas de `app/src` contra un HAL simulado (GPIO, ADC, UART, Flash) y recorre los casos de uso y las alarmas. Los límites salen de las mismas constantes del firmware. Pasan las 54 verificaciones, tanto con los valores definitivos como con los de prueba, y con los *sanitizers* de GCC activados:
-- Ciclo completo por BLE (precalentamiento, cocción y fin) y estado periódico.
-- Menú local, inicio con ENTER y STOP con B1.
-- Histéresis del control, pausa y reanudación.
-- ESC en dos pasos: confirmación, descarte con ENTER y vencimiento de 5 s.
-- Falla de sensor (NTC abierta).
-- Recetas (`REC`, `RUN`) y recuperación de la última configuración tras un reset.
-- Alarma relativa: disparo, pico corto que no dispara, histéresis, reactivación y reset.
-- Arranque con el horno todavía caliente.
-- Sobretemperatura absoluta y prioridad sobre la relativa.
-- STOP con ESC en dos pasos y desde la app.
-- Eco y ruido en el enlace BLE.
-
-Para correrla: `sh test_pc/run.sh`. Requiere `gcc`.
 
 ## Pendiente
 
 - Medición de WCET (`task_dta_list`), factor de uso de CPU y consumo con y sin `APP_LOW_POWER`, para la memoria final.
-- Revisar que los pines coincidan con el PCB de `hardware/kicad/` antes de soldarlo.
