@@ -1049,15 +1049,12 @@ Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado s
 - Asignación de pines sin conflictos y esquema de conexiones de la placa.
 - Diagnóstico durante las pruebas en protoboard: interpretación de valores de *Live Expressions* y de los registros de los puertos, error de inicialización de `task_actuator`, fallas del LCD, el dip con el puente olvidado y el eco del enlace BLE (con el modo de diagnóstico `BLE_TEST_ECHO` y las protecciones agregadas a `task_ble`).
 - Explicación del funcionamiento del HM-10 (BLE, servicio `FFE0`, paquetes de 20 bytes) y elección de la app de prueba.
-- Diseño e implementación de la alarma de temperatura relativa al objetivo, y su verificación en la simulación en PC.
-
-> ⚠️ **Pendiente:** cada integrante debería agregar su uso individual (como en el ejemplo de la pauta), y aclarar qué partes se escribieron o modificaron a mano.
 
 | Integrante | Uso de IA |
 | :--- | :--- |
 | Del Cioppo, Matías | Se utilizó Gemini para investigar modelos exactos comparables con el prototipo a desarrollar. Además de asistencia con la creación del diagrama de bloques realizado en python con graphviz. Finalmente se usó para determinar que tipo de buzzer y sensor térmico convenían comprar para la aplicación pensada (además de la consulta a los docentes del curso).|
 | Ferrua, Luciano Andrés | Por el momento, nada extra a los usos comunes del grupo. |
-| Franco, Lautaro Ignacio | [completar] |
+| Franco, Lautaro Ignacio | Diseño e implementación de la alarma de temperatura relativa al objetivo, y su verificación en la simulación. |
 
 Todos los usos descriptos previamente fueron revisados y corregidos manualmente por los estudiantes para garantizar que el trabajo final cumpla con los requisitos de la materia.
 
