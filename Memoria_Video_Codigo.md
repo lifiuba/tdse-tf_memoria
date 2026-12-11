@@ -440,6 +440,8 @@ Los criterios del diseño fueron los siguientes:
 
 #### 3.3.1 Arquitectura: ejecutivo cíclico y Event-Triggered System
 
+El proyecto de STM32CubeIDE completo está en la carpeta [`tdse-tf_horno/`](tdse-tf_horno) del repositorio; el código propio del trabajo está en `tdse-tf_horno/app/`.
+
 El *firmware* se programó *bare metal* (sin sistema operativo) como un ETS (*Event-Triggered System*) de ejecución cíclica. Se partió de la  base del proyecto del TP3 y se mantuvo su estructura:
 
 - `main.c`, generado por STM32CubeMX, inicializa los periféricos y llama a `app_init()` y, dentro del lazo principal, a `app_update()`.
@@ -576,7 +578,7 @@ Para las pruebas sin NTC se agregó la opción `ADC_SIMULATE_TEMP_WITH_POT`, que
 
 #### 3.3.5 Control de temperatura y alarmas
 
-Se usó un control ON/OFF con histéresis (`CTRL_HYST_C`, de 3 °C): las resistencias elegidas se encienden cuando la temperatura baja de $T_{obj} - 3\ °C$ y se apagan cuando supera $T_{obj} + 3\ °C$. Entre esos dos valores mantienen el estado en que estaban. Sin la histéresis, el ruido de la NTC (del orden de ±1 °C) haría conmutar las cargas muchas veces por segundo alrededor del objetivo. Se eligió este control porque las resistencias reales se conmutarían con relés, que no admiten conmutación rápida, y porque la inercia térmica de un horno hace innecesario un PID para el alcance del prototipo.
+Se usó un control ON/OFF con histéresis (`CTRL_HYST_C`, de 3 °C): las resistencias elegidas se encienden cuando la temperatura baja de $T_{obj} - 3\ °C$ y se apagan cuando supera $T_{obj} + 3\ °C$. Entre esos dos valores mantienen el estado en que estaban. Sin la histéresis, el ruido de la NTC (del orden de ±1 °C) haría conmutar las cargas muchas veces por segundo alrededor del objetivo. Además, entre dos conmutaciones tienen que pasar al menos 2 s (`CTRL_MIN_SWITCH_MS`), para proteger los relés de la versión con etapa de potencia. El precalentamiento se da por terminado cuando la temperatura llega a 5 °C del objetivo (`CTRL_SETPOINT_BAND_C`); en ese momento se enciende el LED SETPOINT y empieza a correr el tiempo. Se eligió este control porque las resistencias reales se conmutarían con relés, que no admiten conmutación rápida, y porque la inercia térmica de un horno hace innecesario un PID para el alcance del prototipo.
 
 Además del control, el sistema tiene dos alarmas de temperatura independientes, que se comparan en la tabla 3.7.
 
@@ -587,7 +589,7 @@ Además del control, el sistema tiene dos alarmas de temperatura independientes,
 | Límite | Fijo: 255 °C (`TEMP_SAFETY_MAX_C`). | Variable: objetivo + margen (`SYS_OVER_SP_MARGIN_C`, 10 °C; 3 °C en las pruebas). |
 | Cuándo se vigila | Siempre, aun en reposo. | Solo durante el precalentamiento, la cocción y la pausa. |
 | Confirmación | Inmediata. | La temperatura debe quedar sobre el límite 3 s seguidos (`SYS_OVER_SP_DELAY_MS`). |
-| Liberación | Debajo de 235 °C (histéresis de 20 °C). | Debajo de objetivo + margen − 2 °C (`SYS_OVER_SP_HYST_C`): objetivo + 8 °C. |
+| Liberación | Debajo de 225 °C (histéresis de 30 °C, `TEMP_SAFETY_HYST_C`). | Debajo de objetivo + margen − 2 °C (`SYS_OVER_SP_HYST_C`): objetivo + 8 °C. |
 | LCD | `!!   FALLA    !!` / `SOBRETEMPERATURA` | `!!   FALLA    !!` / `TEMP > OBJETIVO` |
 | App | `ALARM:OVERTEMP` | `ALARM:OVER_SP` |
 | Qué detecta | Una situación grave, que nunca debería alcanzarse con el control funcionando. | Que el horno se pasó de lo pedido y no está regulando, por ejemplo por un relé pegado. |
@@ -645,11 +647,100 @@ Además, se dejó un modo de diagnóstico del enlace (`BLE_TEST_ECHO`), que en l
 
 #### 3.3.8 Fragmentos de código relevantes
 
-> ⚠️ **Pendiente:** pegar 2 o 3 fragmentos cortos con las líneas numeradas, como pide la pauta (Código 3.1, 3.2...), y explicarlos haciendo referencia a los números de línea. Sugerencias:
-> - `task_cfg_list[]` y el lazo de `app_update()` con la medición de WCET (`app.c`).
-> - El `case` de `COOKING` en `task_system.c`, con la pausa y el ESC en dos pasos.
-> - La histéresis de `task_control.c`.
-> - El *callback* de recepción de la UART en `app_it.c`.
+En esta subsección se presentan tres fragmentos del código. Los números de la izquierda son los números de línea del archivo original.
+
+El código 3.1 es el lazo del ejecutivo cíclico en `app.c`, que se mantuvo del TP3. Mientras haya *ticks* pendientes, recorre la lista de tareas (línea 174), ejecuta el *update* de cada una (línea 179) y mide su tiempo de ejecución con el contador de ciclos del núcleo (líneas 176 y 184). Con esa medición actualiza el mejor y el peor caso de cada tarea (BCET y WCET, líneas 186 a 194), que son los valores de la sección 4.5, y acumula el tiempo total de la vuelta (línea 196). Al terminar, si está habilitado el bajo consumo, el núcleo entra en modo *Sleep* con `WFI` hasta la próxima interrupción (línea 219).
+
+```c
+174          for (index = 0; TASK_QTY > index; index++)
+175          {
+176              cycle_counter_reset();
+177  
+178              /* Run task_x_update */
+179              (*task_cfg_list[index].task_update)(task_cfg_list[index].parameters);
+180  
+181              /* Update variables */
+182              task_dta_list[index].NOE++;
+183  
+184              task_dta_list[index].LET = cycle_counter_get_time_us();
+185  
+186              if (task_dta_list[index].BCET > task_dta_list[index].LET)
+187              {
+188                  task_dta_list[index].BCET = task_dta_list[index].LET;
+189              }
+190  
+191              if (task_dta_list[index].WCET < task_dta_list[index].LET)
+192              {
+193                  task_dta_list[index].WCET = task_dta_list[index].LET;
+194              }
+195  
+196              g_app_runtime_us += task_dta_list[index].LET;
+197          }
+...
+215  #if (1 == APP_LOW_POWER)
+216      /* Bajo consumo: sin ticks pendientes, el núcleo duerme hasta la próxima
+217       * interrupción (SysTick cada 1 mS, UART, I2C). Desactivar para medir
+218       * el consumo "sin bajo consumo" en la memoria final. */
+219      HAL_PWR_EnterSLEEPMode(PWR_MAINREGULATOR_ON, PWR_SLEEPENTRY_WFI);
+220  #endif
+```
+
+<p align="center"><em>Código 3.1: Lazo del ejecutivo cíclico con medición de tiempos y entrada al modo Sleep (app.c).</em></p>
+
+El código 3.2 es el núcleo del control con histéresis de `task_control.c`. Con las resistencias encendidas, se apagan cuando la temperatura llega al objetivo + 3 °C (línea 126); apagadas, se encienden cuando baja al objetivo − 3 °C y hay al menos una resistencia elegida con los *dip switches* (línea 147). En las dos transiciones se recarga un contador (líneas 129 y 150) que impide volver a conmutar antes de 2 s.
+
+```c
+126              else if ((0 == p->tick) && (temp >= (sp + CTRL_HYST_C)))
+127              {
+128                  control_heaters(false, p->heat_mode);
+129                  p->tick = CTRL_MIN_SWITCH_MS;
+130                  p->state = ST_CTRL_HOLD;
+131              }
+...
+147                  if ((0 == p->tick) && (temp <= (sp - CTRL_HYST_C)) && (HEAT_RESISTORS & p->heat_mode))
+148                  {
+149                      control_heaters(true, p->heat_mode);
+150                      p->tick = CTRL_MIN_SWITCH_MS;
+151                      p->state = ST_CTRL_HEATING;
+152                  }
+```
+
+<p align="center"><em>Código 3.2: Control ON/OFF con histéresis y tiempo mínimo entre conmutaciones (task_control.c).</em></p>
+
+El código 3.3 es la alarma relativa al objetivo de `task_system.c`, que se ejecuta en cada vuelta. El límite se calcula sumando el margen al objetivo (línea 685), igual que en la ecuación (3.3). Fuera del precalentamiento, la cocción y la pausa, la alarma no se vigila (líneas 687 a 692). Mientras la temperatura está por debajo del límite, la alarma queda armada y el contador en cero (líneas 694 a 699); si nunca estuvo por debajo, como al arrancar con el horno caliente, no se vigila (líneas 701 y 702). Solo si la temperatura se mantiene sobre el límite durante `SYS_OVER_SP_DELAY_MS` milisegundos seguidos, el sistema pasa a FALLA (líneas 704 a 708).
+
+```c
+682  static void sys_check_over_setpoint(task_system_dta_t *p)
+683  {
+684      int16_t temp = task_adc_get_temp_c();
+685      int16_t limit = (int16_t)p->temp_set_c + SYS_OVER_SP_MARGIN_C;
+686  
+687      if ((ST_SYS_PREHEAT != p->state) && (ST_SYS_COOKING != p->state) &&
+688          (ST_SYS_PAUSED != p->state))
+689      {
+690          p->tick_over_sp = 0;
+691          return;
+692      }
+693  
+694      if (temp < limit)
+695      {
+696          p->over_sp_armed = true;
+697          p->tick_over_sp = 0;
+698          return;
+699      }
+700  
+701      if (!p->over_sp_armed)
+702          return;
+703  
+704      if (SYS_OVER_SP_DELAY_MS > p->tick_over_sp)
+705          p->tick_over_sp++;
+706  
+707      if (SYS_OVER_SP_DELAY_MS <= p->tick_over_sp)
+708          sys_enter_fault(p, EV_SYS_OVER_SP);
+709  }
+```
+
+<p align="center"><em>Código 3.3: Alarma de temperatura relativa al objetivo (task_system.c).</em></p>
 
 #### 3.3.9 Pantallas del LCD
 
@@ -707,20 +798,20 @@ Antes de contar con el *hardware* armado, la lógica se verificó con una simula
 
 | Escenario | Qué se verificó | Estado |
 | :--- | :--- | :---: |
-| Caso de uso 1 | Menú, precalentamiento, cocción y fin con *buzzer*. | ✅ |
+| Caso de uso 1 | Menú local, inicio con ENTER, precalentamiento, cocción y fin. | ✅ |
 | Caso de uso 2 | Comandos `SET`, `START` y envío periódico de estado por BLE. | ✅ |
 | Caso de uso 3 | STOP desde la app y desde B1. | ✅ |
 | Histéresis | Encendido y apagado de las cargas alrededor del objetivo. | ✅ |
 | Pausa y reanudación | El tiempo se detiene y se reanuda correctamente. | ✅ |
 | ESC en dos pasos | Confirmación, cancelación con ENTER y vencimiento de 5 s. | ✅ |
-| Sobretemperatura absoluta y sensor | Paso a FAULT en reposo y en cocción, liberación con histéresis de 20 °C y salida solo con ESC. | ✅ |
+| Sobretemperatura absoluta y sensor | Paso a FAULT en reposo y en cocción, liberación con histéresis de 30 °C y salida solo con ESC. | ✅ |
 | Alarma relativa | Disparo a objetivo + margen sostenido 3 s; un pico de 2 s no dispara; liberación con histéresis; reactivación si vuelve a subir antes del ESC. | ✅ |
 | Arranque con el horno caliente | Iniciar una receta con la temperatura por encima del límite relativo no da falsa alarma; una vez en rango, sí se vigila. | ✅ |
 | Prioridad de alarmas | La absoluta reemplaza a la relativa. | ✅ |
 | Robustez BLE | Los ecos de los propios mensajes y el ruido se ignoran sin responder. | ✅ |
 | Recetas y persistencia | Guardado en Flash simulada y recuperación al reiniciar. | ✅ |
 
-La simulación se compiló con los *sanitizers* de direcciones y de comportamiento indefinido de GCC. Con un mínimo de 50 °C y un margen relativo de 5 °C pasaron las 31 verificaciones, sin errores de acceso a memoria.
+La simulación se compiló con los *sanitizers* de direcciones y de comportamiento indefinido de GCC. Los límites, márgenes y tiempos se toman de las mismas constantes del *firmware*, por lo que se corrió con los valores definitivos y con los de las pruebas de funcionamiento (tabla 3.6). En los dos casos pasaron las 54 verificaciones, sin errores de acceso a memoria. Para correrla: `sh tdse-tf_horno/test_pc/run.sh`.
 
 Durante la prueba en la placa se encontró un error que la simulación no detectó: al arrancar, `task_system` pedía encender el LED de reposo antes de que se inicializara `task_actuator`, y la inicialización de esta última borraba ese pedido. El LED de reposo recién se encendía después de la primera cocción. Se corrigió quitando de `task_actuator_init()` el reinicio del evento pendiente, ya que las variables arrancan en cero de todos modos. El caso se verificó leyendo el registro de salida del puerto C (`GPIOC->ODR`, dirección `0x4001100C`) en *Live Expressions*: el bit 8 (PC8, LED de reposo) pasó a valer 1 al arrancar.
 
@@ -899,8 +990,8 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 | Propuesta, requisitos y casos de uso | [PROPUESTA.md](PROPUESTA.md) |
 | Informe de avance | [Informe_de_Avance.md](Informe_de_Avance.md)|
 | Memoria técnica (este documento) | [Memoria_Video_Codigo.md](Memoria_Video_Codigo.md) |
-| Proyecto de STM32CubeIDE | [completar: carpeta del proyecto, por ejemplo `tdse-tf_horno/`] |
-| Simulación en PC | pendiente |
+| Proyecto de STM32CubeIDE (*firmware*) | [`tdse-tf_horno/`](tdse-tf_horno), con su propio [README](tdse-tf_horno/README.md) |
+| Simulación en PC | [`tdse-tf_horno/test_pc/`](tdse-tf_horno/test_pc) |
 | Esquema eléctrico | `imagenes/memoria/esquema_electrico.png` |
 | Diseño del PCB (imágenes) | `imagenes/memoria/pcb_kicad_*.jpeg` |
 | Proyecto de KiCad (esquemático y PCB) | [`hardware/kicad/Placa`](hardware/kicad/Placa) |
