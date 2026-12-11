@@ -89,15 +89,12 @@ extern "C" {
 #define RELAY_ON			GPIO_PIN_SET
 #define RELAY_OFF			GPIO_PIN_RESET
 
-/* ---------- Buzzer: módulo activo en bajo ("Low level trigger") ----------
- * Trae un PNP (S8550) entre VCC y el buzzer: I/O en bajo = suena.
- * Alimentar el módulo con 3V3 (no 5 V): con 5 V el "alto" de 3,3 V del
- * STM32 no alcanza para cortar el PNP y el buzzer no se apaga nunca.
- * En CubeMX: PB13 con "GPIO output level = High" para que no suene al
- * arrancar. */
+/* ---------- Buzzer: TMB12A03 (activo, 3 V) conectado directo a PB13 ----------
+ * Sin resistencia ni transistor: PB13 en alto = suena, en bajo = apagado.
+ * PB13 arranca en bajo (main.c), así que no suena al encender. */
 #define BUZZER_PIN			BUZZER_Pin
 #define BUZZER_PORT			BUZZER_GPIO_Port
-#define BUZZER_ON			GPIO_PIN_SET	/* I/O en bajo = suena */
+#define BUZZER_ON			GPIO_PIN_SET	/* PB13 en alto = suena */
 #define BUZZER_OFF			GPIO_PIN_RESET
 
 /* ---------- Periféricos ---------- */

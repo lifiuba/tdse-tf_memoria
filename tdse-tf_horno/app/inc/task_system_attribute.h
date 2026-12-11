@@ -21,12 +21,12 @@ extern "C" {
 
 /********************** macros ***********************************************/
 /* Límites de configuración de cocción */
-#define SYS_TEMP_MIN_C			(15)
+#define SYS_TEMP_MIN_C			(50)	/* Pruebas en protoboard: 15 */
 #define SYS_TEMP_MAX_C			(230)
 #define SYS_TEMP_STEP_C			(10)
 #define SYS_TEMP_DEFAULT_C		(180)
 
-#define SYS_TIME_MIN_MIN		(1)
+#define SYS_TIME_MIN_MIN		(5)		/* Pruebas en protoboard: 1 */
 #define SYS_TIME_MAX_MIN		(180)
 #define SYS_TIME_STEP_MIN		(5)
 #define SYS_TIME_DEFAULT_MIN	(30)
@@ -35,9 +35,9 @@ extern "C" {
 
 /* Alarma relativa al objetivo: durante la cocción, si la temperatura medida
  * supera "objetivo + margen" durante DELAY ms seguidos -> FALLA.
- * Ej.: objetivo 20 °C y margen 5 °C -> salta a los 25 °C.
+ * Ej.: objetivo 180 °C y margen 10 °C -> salta a los 190 °C.
  * (Distinta de TEMP_SAFETY_MAX_C, que es un límite absoluto y fijo.) */
-#define SYS_OVER_SP_MARGIN_C	(3)		/* Margen sobre el objetivo [°C]. Prueba: 5; horno real: 10-15 */
+#define SYS_OVER_SP_MARGIN_C	(10)	/* Margen sobre el objetivo [°C]. Pruebas en protoboard: 3 */
 #define SYS_OVER_SP_DELAY_MS	(3000ul)/* Tiempo seguido por encima para disparar */
 #define SYS_OVER_SP_HYST_C		(2)		/* Se libera debajo de objetivo + margen - hyst */
 
