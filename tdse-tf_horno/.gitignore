@@ -1,0 +1,12 @@
+# Archivos de compilación de STM32CubeIDE (se regeneran)
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.map
+*.list
+# Simulación en PC
+test_pc/sim
