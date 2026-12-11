@@ -78,6 +78,7 @@ void put_event_task_display(uint32_t c, uint32_t r, const char *m) { while (r < 
 #define HYST	(SYS_OVER_SP_HYST_C)
 
 static double temp_now = 22;
+static int ntc_open = 0;
 static uint16_t raw_for(double t)
 {
 	double T = t + 273.15, R = NTC_R0_OHM * exp(NTC_BETA * (1 / T - 1 / NTC_T0_K));
@@ -87,7 +88,7 @@ static void step(uint32_t n)
 {
 	for (uint32_t i = 0; i < n; i++) {
 		tick++;
-		adc_ntc = raw_for(temp_now);
+		adc_ntc = ntc_open ? 4095 : raw_for(temp_now);
 		task_sensor_update(0); task_adc_update(0); task_ble_update(0); task_system_update(0);
 		task_control_update(0); task_eeprom_update(0); task_actuator_update(0); task_pwm_update(0);
 	}
@@ -104,6 +105,12 @@ static void show(const char *t)
 		   task_system_get_state_name(), temp_now, lcd[0], lcd[1], BUZ_ON());
 }
 static const char *tx_mark(void) { return txlog + strlen(txlog); }
+static int count(const char *h, const char *n) { int c = 0; for (; (h = strstr(h, n)); h++) c++; return c; }
+static void init_all(void)
+{
+	task_sensor_init(0); task_adc_init(0); task_ble_init(0); task_system_init(0);
+	task_control_init(0); task_eeprom_init(0); task_actuator_init(0); task_pwm_init(0);
+}
 
 int main(void)
 {
@@ -118,8 +125,7 @@ int main(void)
 		   SYS_TEMP_MIN_C, SYS_TEMP_MAX_C, SYS_TIME_MIN_MIN, SYS_TIME_MAX_MIN,
 		   MARGIN, (unsigned long)SYS_OVER_SP_DELAY_MS, MARGIN - HYST);
 
-	task_sensor_init(0); task_adc_init(0); task_ble_init(0); task_system_init(0);
-	task_control_init(0); task_eeprom_init(0); task_actuator_init(0); task_pwm_init(0);
+	init_all();
 	step(3000); show("arranque");
 	CHECK(!strncmp(lcd[0], "HORNO", 5), "pantalla de reposo");
 	CHECK(OUT(LED_IDLE_PORT, LED_IDLE_PIN), "LED IDLE encendido al arrancar");
@@ -197,6 +203,83 @@ int main(void)
 	CHECK(task_system_get_state() == ST_SYS_IDLE, "2do ESC cancela");
 	ble_rx("START\n"); step(300); m = tx_mark(); ble_rx("STOP\n"); step(300);
 	CHECK(task_system_get_state() == ST_SYS_IDLE && strstr(m, "ALARM:CANCELLED"), "STOP desde la app");
+
+	/* ---- Caso de uso 1: desde el panel, y STOP con B1 */
+	printf("\n== Caso de uso 1: menu local y STOP con B1\n");
+	press(D10_GPIO_Port, D10_Pin);
+	CHECK(task_system_get_state() == ST_SYS_MENU, "ENTER abre el menu");
+	press(D10_GPIO_Port, D10_Pin);
+	CHECK(task_system_get_state() == ST_SYS_SET_TEMP && !strncmp(lcd[0], "Temp. objetivo", 14), "ENTER: temperatura objetivo");
+	press(D11_GPIO_Port, D11_Pin);
+	press(D10_GPIO_Port, D10_Pin);
+	CHECK(task_system_get_state() == ST_SYS_SET_TIME, "NEXT cambia el valor y ENTER pasa al tiempo");
+	press(D10_GPIO_Port, D10_Pin); step(300); show("ENTER inicia");
+	CHECK(task_system_get_state() == ST_SYS_PREHEAT && !strncmp(lcd[1], "Precalentando", 13), "ENTER inicia el precalentamiento");
+	press(B1_GPIO_Port, B1_Pin); step(300);
+	CHECK(task_system_get_state() == ST_SYS_IDLE, "B1 cancela al instante");
+
+	/* ---- Estado periódico por BLE */
+	m = tx_mark(); step(3100);
+	CHECK(count(m, "ST:") >= 3, "envia el estado cada 1 s");
+
+	/* ---- Histéresis del control */
+	printf("\n== Histeresis del control (objetivo %d C)\n", SP);
+	temp_now = SP - 10; step(500);
+	snprintf(cmd, sizeof cmd, "SET:%d,5\n", SP);
+	ble_rx(cmd); ble_rx("START\n"); step(2500);
+	CHECK(OUT(RELAY_TOP_PORT, RELAY_TOP_PIN), "debajo del objetivo: resistencia encendida");
+	temp_now = SP + 3; step(2500);
+	CHECK(!OUT(RELAY_TOP_PORT, RELAY_TOP_PIN), "en objetivo + 3: se apaga");
+	temp_now = SP - 1; step(2500);
+	CHECK(!OUT(RELAY_TOP_PORT, RELAY_TOP_PIN), "dentro de la banda: sigue apagada");
+	temp_now = SP - 3; step(2500);
+	CHECK(OUT(RELAY_TOP_PORT, RELAY_TOP_PIN), "en objetivo - 3: se enciende");
+
+	/* ---- Pausa y reanudación */
+	printf("\n== Pausa y ESC en dos pasos\n");
+	temp_now = SP; step(2000);
+	CHECK(task_system_get_state() == ST_SYS_COOKING, "cocinando");
+	press(D11_GPIO_Port, D11_Pin); step(600);
+	{
+		char r1[17], r2[17];
+		memcpy(r1, lcd[1], 17); step(3000); memcpy(r2, lcd[1], 17);
+		CHECK(task_system_get_state() == ST_SYS_PAUSED && !strcmp(r1, r2), "NEXT pausa y el tiempo se detiene");
+		CHECK(!OUT(RELAY_TOP_PORT, RELAY_TOP_PIN), "en pausa las resistencias se apagan");
+	}
+	press(D10_GPIO_Port, D10_Pin); step(300);
+	CHECK(task_system_get_state() == ST_SYS_COOKING, "ENTER reanuda");
+
+	/* ---- ESC: ENTER descarta y la ventana vence */
+	press(D12_GPIO_Port, D12_Pin); step(600);
+	CHECK(!strncmp(lcd[0], "Cancelar coccion", 16), "1er ESC pide confirmacion");
+	press(D10_GPIO_Port, D10_Pin); step(600);
+	CHECK(task_system_get_state() == ST_SYS_COOKING && strncmp(lcd[0], "Cancelar", 8), "ENTER descarta y sigue cocinando");
+	press(D12_GPIO_Port, D12_Pin); step(5500);
+	CHECK(task_system_get_state() == ST_SYS_COOKING && strncmp(lcd[0], "Cancelar", 8), "sin respuesta en 5 s, sigue cocinando");
+
+	/* ---- Falla de sensor */
+	printf("\n== Falla de sensor\n");
+	m = tx_mark(); ntc_open = 1; step(1000); show("NTC abierta");
+	CHECK(task_system_get_state() == ST_SYS_FAULT && !strncmp(lcd[1], "SENSOR DE TEMP.", 15), "NTC abierta -> FALLA de sensor");
+	CHECK(strstr(m, "ALARM:SENSOR") != NULL, "App: ALARM:SENSOR");
+	ntc_open = 0; temp_now = 22; step(1000); press(D12_GPIO_Port, D12_Pin); step(500);
+	CHECK(task_system_get_state() == ST_SYS_IDLE, "NTC reconectada y ESC -> reposo");
+
+	/* ---- Recetas y persistencia en Flash */
+	printf("\n== Recetas y persistencia\n");
+	snprintf(cmd, sizeof cmd, "SET:%d,5\n", SP + 20);
+	ble_rx(cmd); ble_rx("START\n"); step(300); ble_rx("STOP\n"); step(300);
+	snprintf(cmd, sizeof cmd, "REC:2,%d,10,3\n", SP + 10);
+	m = tx_mark(); ble_rx(cmd); CHECK(strstr(m, "OK:REC") != NULL, "REC -> OK:REC");
+	step(4000);
+	init_all(); step(3000); show("reset");
+	m = tx_mark(); ble_rx("STATUS\n");
+	snprintf(msg, sizeof msg, "SP:%d", SP + 20);
+	CHECK(strstr(m, msg) != NULL, "tras el reset recupera la ultima configuracion");
+	ble_rx("RUN:2\n"); step(1000); show("RUN:2");
+	snprintf(msg, sizeof msg, "/%3dC", SP + 10);
+	CHECK(task_system_get_state() == ST_SYS_PREHEAT && strstr(lcd[0], msg) != NULL, "RUN:2 arranca la receta guardada");
+	ble_rx("STOP\n"); step(300);
 
 	/* ---- Robustez BLE */
 	printf("\n== Robustez BLE\n");

@@ -106,8 +106,13 @@ Para probar sin la NTC conectada, poner `ADC_SIMULATE_TEMP_WITH_POT` en 1 en `ta
 
 ## Simulación en PC
 
-`test_pc/` compila las tareas de `app/src` contra un HAL simulado (GPIO, ADC, UART, Flash) y recorre los casos de uso y las alarmas. Los límites salen de las mismas constantes del firmware. Hoy pasan 31 verificaciones, con los *sanitizers* de GCC activados:
-- Ciclo completo por BLE (precalentamiento, cocción y fin).
+`test_pc/` compila las tareas de `app/src` contra un HAL simulado (GPIO, ADC, UART, Flash) y recorre los casos de uso y las alarmas. Los límites salen de las mismas constantes del firmware. Pasan las 54 verificaciones, tanto con los valores definitivos como con los de prueba, y con los *sanitizers* de GCC activados:
+- Ciclo completo por BLE (precalentamiento, cocción y fin) y estado periódico.
+- Menú local, inicio con ENTER y STOP con B1.
+- Histéresis del control, pausa y reanudación.
+- ESC en dos pasos: confirmación, descarte con ENTER y vencimiento de 5 s.
+- Falla de sensor (NTC abierta).
+- Recetas (`REC`, `RUN`) y recuperación de la última configuración tras un reset.
 - Alarma relativa: disparo, pico corto que no dispara, histéresis, reactivación y reset.
 - Arranque con el horno todavía caliente.
 - Sobretemperatura absoluta y prioridad sobre la relativa.
