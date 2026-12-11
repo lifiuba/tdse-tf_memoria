@@ -1,3 +1,4 @@
+/* HAL simulado para correr la lógica de app/ en la PC (test_pc) */
 #ifndef __MAIN_H
 #define __MAIN_H
 #include <stdint.h>
@@ -25,43 +26,46 @@ typedef enum {HAL_OK=0,HAL_ERROR,HAL_BUSY,HAL_TIMEOUT} HAL_StatusTypeDef;
 #define GPIO_PIN_12 (1u<<12)
 #define GPIO_PIN_13 (1u<<13)
 #define GPIO_PIN_14 (1u<<14)
+#define GPIO_PIN_15 (1u<<15)
 GPIO_PinState HAL_GPIO_ReadPin(GPIO_TypeDef*, uint16_t);
 void HAL_GPIO_WritePin(GPIO_TypeDef*, uint16_t, GPIO_PinState);
+void HAL_GPIO_TogglePin(GPIO_TypeDef*, uint16_t);
 uint32_t HAL_GetTick(void);
-/* ADC */
 typedef struct {int x;} ADC_HandleTypeDef;
 typedef struct {uint32_t Channel, Rank, SamplingTime;} ADC_ChannelConfTypeDef;
 #define ADC_CHANNEL_0 0
 #define ADC_CHANNEL_1 1
 #define ADC_REGULAR_RANK_1 1
 #define ADC_SAMPLETIME_71CYCLES_5 6
+#define ADC_SAMPLETIME_239CYCLES_5 7
+#define ADC_SAMPLETIME_55CYCLES_5 5
 #define ADC_FLAG_EOC 2
 HAL_StatusTypeDef HAL_ADC_ConfigChannel(ADC_HandleTypeDef*, ADC_ChannelConfTypeDef*);
 HAL_StatusTypeDef HAL_ADC_Start(ADC_HandleTypeDef*);
+HAL_StatusTypeDef HAL_ADC_Stop(ADC_HandleTypeDef*);
 uint32_t HAL_ADC_GetValue(ADC_HandleTypeDef*);
 int mock_adc_eoc(void);
 #define __HAL_ADC_GET_FLAG(h,f) mock_adc_eoc()
-/* TIM */
 typedef struct {int x;} TIM_HandleTypeDef;
 #define TIM_CHANNEL_3 8
 extern uint32_t mock_ccr;
 #define __HAL_TIM_SET_COMPARE(h,c,v) (mock_ccr=(v))
 #define __HAL_TIM_GET_AUTORELOAD(h) 999u
 HAL_StatusTypeDef HAL_TIM_PWM_Start(TIM_HandleTypeDef*, uint32_t);
-/* UART */
-typedef struct {int x;} UART_HandleTypeDef;
+typedef struct {int x; uint32_t gState;} UART_HandleTypeDef;
+#define HAL_UART_STATE_READY 0x20u
 HAL_StatusTypeDef HAL_UART_Receive_IT(UART_HandleTypeDef*, uint8_t*, uint16_t);
 HAL_StatusTypeDef HAL_UART_Transmit_IT(UART_HandleTypeDef*, uint8_t*, uint16_t);
-/* I2C */
-typedef struct {int x;} I2C_HandleTypeDef;
-#define I2C_MEMADD_SIZE_16BIT 2
-#define HAL_I2C_STATE_READY 0x20
-HAL_StatusTypeDef HAL_I2C_Mem_Read_IT(I2C_HandleTypeDef*, uint16_t, uint16_t, uint16_t, uint8_t*, uint16_t);
-HAL_StatusTypeDef HAL_I2C_Mem_Write_IT(I2C_HandleTypeDef*, uint16_t, uint16_t, uint16_t, uint8_t*, uint16_t);
-int HAL_I2C_GetState(I2C_HandleTypeDef*);
-HAL_StatusTypeDef HAL_I2C_DeInit(I2C_HandleTypeDef*);
-HAL_StatusTypeDef HAL_I2C_Init(I2C_HandleTypeDef*);
-/* labels (copied from real main.h) */
+typedef struct {uint32_t TypeErase, Banks, PageAddress, NbPages;} FLASH_EraseInitTypeDef;
+#define FLASH_TYPEERASE_PAGES 0
+#define FLASH_TYPEPROGRAM_HALFWORD 1
+#define FLASH_BANK_1 1
+extern uint8_t mock_flash[1024];
+#define FLASH_STORE_ADDR ((uintptr_t)mock_flash)
+HAL_StatusTypeDef HAL_FLASH_Unlock(void);
+HAL_StatusTypeDef HAL_FLASH_Lock(void);
+HAL_StatusTypeDef HAL_FLASHEx_Erase(FLASH_EraseInitTypeDef*, uint32_t*);
+HAL_StatusTypeDef HAL_FLASH_Program(uint32_t, uintptr_t, uint64_t);
 #define B1_Pin GPIO_PIN_13
 #define B1_GPIO_Port GPIOC
 #define DIP_1_Pin GPIO_PIN_0
@@ -126,8 +130,4 @@ HAL_StatusTypeDef HAL_I2C_Init(I2C_HandleTypeDef*);
 #define D4_GPIO_Port GPIOB
 #define D10_Pin GPIO_PIN_6
 #define D10_GPIO_Port GPIOB
-#define EEPROM_SCL_Pin GPIO_PIN_8
-#define EEPROM_SCL_GPIO_Port GPIOB
-#define EEPROM_SDA_Pin GPIO_PIN_9
-#define EEPROM_SDA_GPIO_Port GPIOB
 #endif
