@@ -66,10 +66,10 @@ Los Dip Switches eligen la fuente de calor en cualquier momento, incluso con el 
 | LCD RS, EN, D4–D7 | GPIO | D8, D9, D4–D7 (igual que TP3) |
 | ENTER / NEXT / ESC | GPIO in pull-up | D10 / D11 / D12 (igual que TP3) |
 | STOP | GPIO in | B1, PC13 |
-| Potenciómetro | ADC1_IN0 | PA0 (A0) |
-| NTC 100k B3950 con R fija de 1 kΩ a 3V3 | ADC1_IN1 | PA1 (A1) |
-| Luz interna (dimmer) | TIM3_CH3 PWM | PB0 (A3) |
-| HM-10 TX / RX | USART3 *partial remap*, 9600 bps | PC10 / PC11 |
+| NTC 100k B3950 con trimpot de 1 kΩ a 3V3 (en el PCB) | ADC1_IN0 | PA0 (A0) |
+| Potenciómetro de la luz (solo protoboard, no está en el PCB) | ADC1_IN1 | PA1 (A1) |
+| Luz interna (dimmer, solo protoboard, no está en el PCB) | TIM3_CH3 PWM | PB0 (A3) |
+| HM-10 RXD / TXD (cruzados con cables en el PCB) | USART3 TX / RX *partial remap*, 9600 bps | PC10 / PC11 |
 | DIP1–DIP4 | GPIO in pull-up | PC0–PC3 |
 | LEDs de las cargas: superior / inferior / ventilador (en lugar de relés) | GPIO out | PC4 / PC5 / PC6 |
 | LED RGB de estado: IDLE / HEATING / SETPOINT | GPIO out | PC8 / PC9 / PB12 |

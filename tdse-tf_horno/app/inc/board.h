@@ -98,8 +98,10 @@ extern "C" {
 #define BUZZER_OFF			GPIO_PIN_RESET
 
 /* ---------- Periféricos ---------- */
-#define ADC_CHANNEL_POT		ADC_CHANNEL_0	/* PA0 (A0) */
-#define ADC_CHANNEL_NTC		ADC_CHANNEL_1	/* PA1 (A1) */
+/* En el PCB la NTC quedó en A0: se intercambiaron los canales.
+ * El potenciómetro (luz interna) no se incluyó en el PCB. */
+#define ADC_CHANNEL_POT		ADC_CHANNEL_1	/* PA1 (A1), sin uso en el PCB */
+#define ADC_CHANNEL_NTC		ADC_CHANNEL_0	/* PA0 (A0), divisor de la NTC en el PCB */
 #define PWM_LIGHT_CHANNEL	TIM_CHANNEL_3	/* TIM3_CH3 - PB0 (A3) */
 
 #endif /* (BOARD == NUCLEO_F103RC) */
