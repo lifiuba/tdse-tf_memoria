@@ -1,0 +1,34 @@
+digraph tareas {
+  rankdir=LR; splines=true; nodesep=0.35; ranksep=1.1;
+  graph [fontname="Helvetica", fontsize=13, bgcolor="white", pad=0.3];
+  node  [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.3, margin="0.18,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#555555", fontcolor="#333333", arrowsize=0.8];
+
+  subgraph cluster_in  { label="Escuchar (entradas)"; style="rounded,dashed"; color="#888888";
+    sensor [label="task_sensor\nbotones y dip switches"];
+    adc    [label="task_adc\nNTC (y potenciómetro)"];
+    ble    [label="task_ble\nHM-10 (USART3)"];
+  }
+  subgraph cluster_proc { label="Procesar"; style="rounded,dashed"; color="#888888";
+    system  [label="task_system\nstatechart del horno", fillcolor="#fde9c8", color="#c07a00"];
+    control [label="task_control\nON/OFF con histéresis"];
+    eeprom  [label="task_eeprom\nFlash interna"];
+  }
+  subgraph cluster_out { label="Actuar (salidas)"; style="rounded,dashed"; color="#888888";
+    actuator [label="task_actuator\nLEDs y buzzer"];
+    display  [label="task_display\nLCD 16×2"];
+    pwm      [label="task_pwm\nluz interna\n(sin uso en el PCB)", fillcolor="#f2f2f2", color="#999999", fontcolor="#666666"];
+  }
+
+  sensor -> system  [label="botones, dips"];
+  adc    -> system  [label="temperatura,\nsobretemperatura,\nfalla de sensor"];
+  ble    -> system  [label="comandos"];
+  system -> ble     [label="estado y avisos", style=dashed];
+  adc    -> control [label="temperatura"];
+  system -> control [label="objetivo y\nfuente de calor"];
+  system -> eeprom  [label="guardar / leer\nrecetas"];
+  control -> actuator [label="encender /\napagar cargas"];
+  system -> actuator  [label="LEDs de estado,\nbuzzer"];
+  system -> display   [label="textos"];
+  adc    -> pwm       [label="potenciómetro", color="#aaaaaa", fontcolor="#888888"];
+}

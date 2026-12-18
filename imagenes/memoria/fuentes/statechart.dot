@@ -1,0 +1,51 @@
+digraph sc {
+  compound=true; rankdir=TB; nodesep=0.5; ranksep=0.55; newrank=true;
+  graph [fontname="Helvetica", fontsize=13, bgcolor="white", pad=0.3];
+  node  [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#4a6fa5", penwidth=1.3, width=1.3];
+  edge  [fontname="Helvetica", fontsize=10, color="#555555", fontcolor="#333333", arrowsize=0.8];
+
+  init [shape=circle, width=0.18, label="", style=filled, fillcolor="black"];
+
+  subgraph cluster_normal { label="NORMAL"; style="rounded"; color="#4a6fa5"; fontcolor="#4a6fa5";
+    IDLE;
+    subgraph cluster_cook { label="En cocción"; style="rounded,dashed"; color="#888888"; fontcolor="#555555";
+      PREHEAT; COOKING; PAUSED;
+      {rank=same; COOKING; PAUSED;}
+    }
+    DONE;
+  }
+  subgraph cluster_setup { label="SET_UP"; style="rounded"; color="#2e8b57"; fontcolor="#2e8b57";
+    node [fillcolor="#eaf6ee", color="#2e8b57"];
+    MENU; SET_TEMP; SET_TIME; SEL_RECIPE;
+  }
+  subgraph cluster_fault { label="FALLA"; style="rounded"; color="#c0392b"; fontcolor="#c0392b";
+    FAULT [fillcolor="#fbe9e7", color="#c0392b"];
+  }
+
+  init -> IDLE;
+  IDLE -> MENU [label="ENTER"];
+  MENU -> IDLE [label="ESC"];
+  MENU -> SET_TEMP [label="manual"];
+  MENU -> SEL_RECIPE [label="recetas"];
+  SET_TEMP -> SET_TIME [label="ENTER"];
+  SET_TIME -> SET_TEMP [label="ESC"];
+  SET_TEMP -> MENU [label="ESC"];
+  SEL_RECIPE -> MENU [label="ESC"];
+  SET_TIME -> PREHEAT [label="ENTER"];
+  SEL_RECIPE -> PREHEAT [label="ENTER"];
+  IDLE -> PREHEAT [label="START / RUN\n(app)"];
+  PREHEAT -> COOKING [label="T ≥ objetivo − 5 °C\n/ pitido"];
+  PREHEAT -> PAUSED [label="NEXT o PAUSE"];
+  COOKING -> PAUSED [label="NEXT o PAUSE"];
+  PAUSED -> COOKING [label="ENTER o START"];
+  PAUSED -> PREHEAT [label="ENTER o START\n(si se pausó\nprecalentando)"];
+  COOKING -> DONE [style=invis];
+  COOKING -> DONE [label="tiempo = 0\n/ buzzer intermitente"];
+  DONE -> IDLE [label="ENTER, ESC\no STOP"];
+  COOKING -> IDLE [ltail=cluster_cook, label="STOP: B1, app\no ESC confirmado"];
+  PAUSED -> FAULT [ltail=cluster_cook, label="T ≥ 255 °C,\nT > objetivo + margen (3 s)\no falla de sensor"];
+  IDLE -> FAULT [label="T ≥ 255 °C o\nfalla de sensor"];
+  FAULT -> IDLE [label="ESC o B1 con la\ncausa superada"];
+
+
+}

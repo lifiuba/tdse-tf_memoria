@@ -8,7 +8,7 @@
 
 FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026-2doC - Curso 1 - Grupo 02
 
-**Aclaración:** este documento es el esqueleto de la memoria_video_codigo.md final. Todo lo que falta medir, documentar y/o fotografiar está marcado como pendiente, será completado una vez se cuente con el PCB, ya que el mismo es necesario para realizar lo pedido.
+**Aclaración:** el PCB ya fue fabricado, soldado y probado (ver secciones 3.2.6, 4.1 y 4.3), y sobre él se midieron la ocupación de memoria, los tiempos de ejecución y el factor de uso (secciones 4.4 a 4.6). Lo que todavía figura como pendiente (consumo, captura del *Build Analyzer*, esquema eléctrico, fotos y video) se completará en la versión final.
 
 ### Autores
 
@@ -23,8 +23,10 @@ FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026
 | Versión | Fecha | Cambios |
 | :-----: | :---: | :------ |
 | 1.0 | 11/12/2026 | Esqueleto inicial de la memoria, con la historia del desarrollo hasta la prueba integral en protoboard. |
-| 1.1 | - (estimado 18/12/2026)| Mediciones (WCET, factor de uso, consumo, *Build Analyzer*), fotos del PCB soldado y video. |
-| 1.2 | - | Versión final entregada. |
+| 1.1 | 18/12/2026 | Segunda versión del PCB, fabricación, soldado y pruebas sobre el PCB. |
+| 1.2 | 18/12/2026 | Correcciones de la revisión docente del *pull request* de la entrega 04. Ocupación de memoria, WCET y factor de uso medidos sobre el PCB. |
+| 1.3 | - | Consumo, captura del *Build Analyzer*, esquema eléctrico, fotos del PCB soldado y video. |
+| 1.4 | - | Versión final entregada. |
 
 ---
 
@@ -44,8 +46,8 @@ FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026
     - [2.3.2 Display LCD 16×2](#232-display-lcd-162)
     - [2.3.3 Termistor NTC 100 kΩ](#233-termistor-ntc-100-kω)
     - [2.3.4 Módulo Bluetooth HM-10](#234-módulo-bluetooth-hm-10)
-    - [2.3.5 Aplicación móvil](#235-aplicación-móvil)
-    - [2.3.6 Buzzer TMB12A03](#236-buzzer-tmb12a03)
+    - [2.3.5 Buzzer TMB12A03](#235-buzzer-tmb12a03)
+  - [2.4 Aplicación móvil](#24-aplicación-móvil)
 - [Capítulo 3: Diseño e implementación](#capítulo-3-diseño-e-implementación)
   - [3.1 Proceso de desarrollo](#31-proceso-de-desarrollo)
   - [3.2 Diseño de hardware](#32-diseño-de-hardware)
@@ -90,14 +92,14 @@ FIUBA - Electrónica - TA134 Taller de Sistemas Embebidos - Trabajo Final - 2026
 
 ### 1.1 Análisis de necesidad y objetivo
 
-Los hornos eléctricos de uso doméstico y gastronómico de gama media suelen controlarse con un termostato mecánico y un temporizador a cuerda. Con ese esquema la temperatura real del recinto no se conoce, el tiempo de cocción depende de que el usuario esté presente y no existe ningún aviso ante una sobretemperatura. Los modelos que agregan conectividad lo hacen a un precio considerablemente mayor y, en general, dependiendo de una plataforma en la nube cerrada.
+Los hornos eléctricos de uso doméstico y gastronómico de gama media suelen controlarse con un termostato mecánico y un temporizador a cuerda. Con ese esquema la temperatura real del recinto no se conoce, el tiempo de cocción depende de que el usuario esté presente y no existe ningún aviso ante una sobretemperatura. Los modelos que agregan conectividad lo hacen a un precio considerablemente mayor y, en general, dependiendo de una plataforma cerrada en la nube.
 
 El objetivo del trabajo fue diseñar e implementar un prototipo de controlador de horno eléctrico inteligente, del tipo PMV (Producto Mínimo Viable), basado en la placa de desarrollo NUCLEO-F103RB [1]. El controlador permite:
 
 - Medir en tiempo real la temperatura del recinto mediante un termistor NTC (*Negative Temperature Coefficient*).
 - Fijar la temperatura objetivo y el tiempo de cocción desde un menú local en un display LCD (*Liquid Crystal Display*) de 16×2 caracteres.
 - Elegir la fuente de calor (resistencia superior, inferior y convección) con un bloque de *dip switches*.
-- Regular la luz interna del horno con un potenciómetro y una salida PWM (*Pulse Width Modulation*).
+- Regular la luz interna del horno con un potenciómetro y una salida PWM (*Pulse Width Modulation*). Esta función se implementó y se probó en protoboard, pero no se incluyó en el PCB final (ver sección 1.5).
 - Monitorear y comandar la cocción desde un teléfono celular, mediante un módulo BLE (*Bluetooth Low Energy*) HM-10.
 - Guardar recetas y la última configuración en memoria FLASH interna.
 - Señalizar el estado con LEDs y un *buzzer*, y pasar a un modo de falla seguro ante sobretemperatura o falla del sensor.
@@ -112,7 +114,7 @@ El sistema se organizó en tres grupos de módulos alrededor del microcontrolado
 
 <p align="center"><em>Figura 1.1: Diagrama en bloques general del controlador de horno. A la izquierda, las entradas (botones, dip switches, potenciómetro y sensor de temperatura); al centro, la NUCLEO-F103RB; a la derecha, las salidas (LCD, buzzer, LEDs y etapa de potencia) y abajo la comunicación BLE y la memoria no volátil.</em></p>
 
-Se aclara que este es el diagrama original, para ver el finalmente implementado ver la Figura 3.1 en la sección de Diseño e Implementación.
+Se aclara que este es el diagrama original; el diagrama finalmente implementado se presentará en la figura 3.1 del capítulo 3, Diseño e implementación.
 
 ### 1.3 Productos comerciales disponibles
 
@@ -122,9 +124,9 @@ En el mercado argentino se identificaron dos familias de productos comparables, 
 
 | Producto | Tipo | Características principales | Limitaciones | Enlace |
 | :--- | :--- | :--- | :--- | :---: |
-| Hornos eléctricos digitales *smart* (ej. Yelmo, Smartlife) | Horno completo | Display, selección de resistencias, Wi-Fi/Bluetooth mediante plataformas genéricas (Tuya / Smart Life). | App cerrada y genérica: encendido y temporizado simple, sin recetas por etapas. *Firmware* propietario. | https://www.mercadolibre.com.ar/horno-electrico-empotrable-vondom-wifi-pirolitico-con-pantalla-tft-y-air-fry-60-cm-ultra-capacidad-81l/p/MLA69655801?pdp_filters=item_id%3AMLA3927934242&from=gshop&matt_tool=71996021&matt_word=&matt_source=google&matt_campaign_id=23390548946&matt_ad_group_id=189479917623&matt_match_type=&matt_network=g&matt_device=c&matt_creative=789984784282&matt_keyword=&matt_ad_position=&matt_ad_type=pla&matt_merchant_id=735111307&matt_product_id=MLA69655801-product&matt_product_partition_id=2496332388475&matt_target_id=pla-2496332388475&cq_src=google_ads&cq_cmp=23390548946&cq_net=g&cq_plt=gp&cq_med=pla&gad_source=1&gad_campaignid=23390548946&gbraid=0AAAAAD01zQaw2GGO34bPPOr2cJs1VbXjN&gclid=Cj0KCQiA_bnYBhDcARIsANd3ZIokVT7yxK_Wi1Hdy23C75ZBBUZ8dzTG1Hz9Jt4yub50cghIfJVFr2waAnicEALw_wcB |
-| Controladores térmicos con conectividad (ej. Inkbird ITC) | Termostato externo | Lectura de temperatura en el celular y alertas. | No gestionan los actuadores propios de un horno (resistencias independientes, convección, luz). | https://tiendamia.com.ar/p/amz/b01ancb24w/inkbird-controlador-de-temperatura-de-doble-etapa-calefaccion-y-refrigeracion?gad_source=1&gad_campaignid=23217149729&gbraid=0AAAAABKSVqPHVYL3yKMQdeI5kuzB3LK5c&gclid=Cj0KCQiA_bnYBhDcARIsANd3ZIpCV4k9L_3neM48-QUtHiI0GIJFw4RGmXuV4oGH_xTFY5gnPexxdZ8aAgevEALw_wcB|
-| Hornos de ecosistema cerrado (ej. Xiaomi Smart Oven) | Horno completo | Recetas desde la app, control remoto. | Requieren conexión a la nube; sin almacenamiento local de recetas para operar sin internet. Precio elevado. | https://es.banggood.com/XIAOMI-Mijia-MKX02M-Electric-Oven-1300W-12L-Mijia-APP-Support-Multifunction-Countertop-Oven-p-1826801.html?akmClientCountry=AR&a=1796914453.2227&cur_warehouse=CN |
+| Hornos eléctricos digitales *smart* (ej. Yelmo, Smartlife) | Horno completo | Display, selección de resistencias, Wi-Fi/Bluetooth mediante plataformas genéricas (Tuya / Smart Life). | App cerrada y genérica: encendido y temporizado simple, sin recetas por etapas. *Firmware* propietario. | [link](https://www.mercadolibre.com.ar/horno-electrico-empotrable-vondom-wifi-pirolitico-con-pantalla-tft-y-air-fry-60-cm-ultra-capacidad-81l/p/MLA69655801) |
+| Controladores térmicos con conectividad (ej. Inkbird ITC) | Termostato externo | Lectura de temperatura en el celular y alertas. | No gestionan los actuadores propios de un horno (resistencias independientes, convección, luz). | [link](https://tiendamia.com.ar/p/amz/b01ancb24w/inkbird-controlador-de-temperatura-de-doble-etapa-calefaccion-y-refrigeracion) |
+| Hornos de ecosistema cerrado (ej. Xiaomi Smart Oven) | Horno completo | Recetas desde la app, control remoto. | Requieren conexión a la nube; sin almacenamiento local de recetas para operar sin internet. Precio elevado. | [link](https://es.banggood.com/XIAOMI-Mijia-MKX02M-Electric-Oven-1300W-12L-Mijia-APP-Support-Multifunction-Countertop-Oven-p-1826801.html) |
 
 
 ### 1.4 Justificación del enfoque técnico
@@ -139,6 +141,7 @@ El trabajo se planteó como un prototipo que controla y señaliza, no como un ho
 
 - Las resistencias calefactoras y el ventilador de convección se representaron con LEDs. La etapa de potencia real (relés o relés de estado sólido con su propio *driver*) quedó fuera del alcance, como se explica en la sección 2.1.
 - La temperatura se midió con una NTC de 100 kΩ, adecuada hasta unos 250 °C. Por eso la temperatura máxima configurable se limitó a 230 °C.
+- La luz interna regulada por PWM se implementó en el *firmware* y se probó en protoboard, pero se decidió no incluirla en el PCB final. La placa no tiene el potenciómetro ni el LED de la luz.
 - La app móvil se resolvió con una aplicación de terminal BLE con botones programables. Se utilizó Serial Bluetooth Terminal que permite el ingreso de comando por consola directo a la placa de desarrollo.
 
 ---
@@ -188,7 +191,7 @@ Los requisitos originales se definieron en la Tabla 2 de [PROPUESTA.md](PROPUEST
 | ID | Cambio | Motivo |
 | :---: | :--- | :--- |
 | 1.1 | Se usó solo la NTC por ADC; se descartó la termocupla tipo K con MAX6675 (SPI). | La NTC ya estaba disponible y su rango alcanza para el prototipo. Simplificó el *hardware*. Además de que la termocupla implicaba una respuesta no lineal más compleja para el procesamiento de los datos.|
-| 1.2 | El potenciómetro se usa solo para la intensidad de la luz interna. | La temperatura y el tiempo se fijan con el menú y/o con la app; usar la perilla para ambas cosas resultaba confuso. |
+| 1.2 y 5.2 | El potenciómetro se usa solo para la intensidad de la luz interna. Esta función se probó en protoboard, pero no se incluyó en el PCB final. | La temperatura y el tiempo se fijan con el menú y/o con la app; usar la perilla para ambas cosas resultaba confuso. |
 | 2.1 | Se usó el LCD 16×2 del TP3. | Reutilización del *hardware* y del *driver* ya portado. |
 | 3.1 | Se reemplazó el teclado matricial por 3 botones (ENTER, NEXT, ESC) más el botón de usuario de la placa (B1) como STOP. Se descartó un cuarto botón. | El menú se navega con 3 teclas, igual que en el TP3. La parada también está disponible desde la app con el comando "STOP". |
 | 4.1 a 4.3 | Los tres LEDs indicadores se unificaron en un LED RGB. | Reutilizar un módulo y código de trabajos prácticos anteriores y simplificar el cableado. Se determinó color rojo para HEATING, verde para IDLE y azul para SET POINT. |
@@ -248,25 +251,25 @@ Termistor NTC de 100 kΩ a 25 °C con coeficiente B = 3950 K [5], conectado en u
 
 Módulo BLE basado en el CC2541 [6] que expone un puerto serie transparente a 9600 bps a través del servicio `FFE0` y la característica `FFE1`. Por ser BLE, no lo reconocen las aplicaciones pensadas para Bluetooth clásico (como las del HC-05/HC-06), y los datos viajan en paquetes de hasta 20 bytes.
 
-#### 2.3.5 Aplicación móvil
+#### 2.3.5 Buzzer TMB12A03
 
-Como interfaz móvil se usó la aplicación Serial Bluetooth Terminal [7] para Android, que reconoce módulos BLE como el HM-10 y permite programar botones de macro. Se configuraron de la siguiente forma:
+Para la señalización sonora se usó el TMB12A03, un *buzzer* electromagnético activo de 12 mm de diámetro. Al ser activo, tiene el oscilador incorporado y suena con un tono fijo cercano a 2,4 kHz con solo aplicarle tensión continua; no necesita una señal PWM. Su tensión nominal es de 3 V, con un rango de operación de 1,5 V a 5 V, y su consumo máximo es de 30 mA [13]. Como funciona a la tensión de las salidas del microcontrolador, se conectó directamente a un pin GPIO, sin resistencia ni transistor (ver subsección 3.2.3). Con un *buzzer* activo no puede cambiarse la frecuencia, por lo que los distintos avisos se diferenciaron por la duración y el ritmo de los pitidos.
+
+### 2.4 Aplicación móvil
+
+La interfaz móvil no se desarrolló como parte del trabajo: se usó la aplicación Serial Bluetooth Terminal [7] para Android, que reconoce módulos BLE como el HM-10 y permite programar botones de macro. Se configuraron de la siguiente forma:
 
 - Conexión: menú *Devices*, pestaña *Bluetooth LE*, y selección del módulo.
 - Envío: fin de línea LF (`\n`), que es el que el *firmware* espera para procesar cada comando.
 - Recepción: fin de línea CR+LF, que es con el que el horno termina sus mensajes.
-- Macros: M1 `START`, M2 `PAUSE`, M3 `STOP` y M4 `STATUS`. (en los ejemplos no se utilizan, sino la consola, el modo de uso queda a gusto del consumidor)
+- Macros: M1 `START`, M2 `PAUSE`, M3 `STOP` y M4 `STATUS`. En las pruebas se usó directamente la consola; los dos modos de uso son equivalentes.
 
-Los comandos con parámetros (`SET`, `REC` y `RUN`) se escribieron en el cuadro de texto de la aplicación.
+Los comandos con parámetros (`SET`, `REC` y `RUN`) se escribieron en el cuadro de texto de la aplicación. En la figura 2.1 se muestra la consola durante la configuración de una cocción. El protocolo de comandos se describe en la subsección 3.3.7.
+
 <p align="center">
-<img width="1080" height="2400" alt="Screenshot_20261125-184705" src="https://github.com/user-attachments/assets/2d7281b6-8145-4c77-b049-bc905a2c5d95" />
+<img width="30%" alt="Screenshot_20261125-184705" src="https://github.com/user-attachments/assets/2d7281b6-8145-4c77-b049-bc905a2c5d95" />
 </p>
-<p align="center"><em>Figura 2.1: Ejemplo de vista desde terminal del la APP durante la configuración de una cocción.</em></p>
-
-
-#### 2.3.6 Buzzer TMB12A03
-
-Para la señalización sonora se usó el TMB12A03, un *buzzer* electromagnético activo de 12 mm de diámetro. Al ser activo, tiene el oscilador incorporado y suena con un tono fijo cercano a 2,4 kHz con solo aplicarle tensión continua; no necesita una señal PWM. Su tensión nominal es de 3 V, con un rango de operación de 1,5 V a 5 V, y su consumo máximo es de 30 mA [13]. Como funciona a la tensión de las salidas del microcontrolador, se conectó directamente a un pin GPIO, sin resistencia ni transistor (ver subsección 3.2.3). Con un *buzzer* activo no puede cambiarse la frecuencia, por lo que los distintos avisos se diferenciaron por la duración y el ritmo de los pitidos.
+<p align="center"><em>Figura 2.1: Consola de Serial Bluetooth Terminal durante la configuración de una cocción.</em></p>
 
 ---
 
@@ -289,17 +292,29 @@ El trabajo se desarrolló en etapas, que se resumen en la tabla 3.1. Las entrega
 | 25/11/2026 | Depuración en protoboard | Se resolvieron fallas del LCD (conexionado), un dip switch que leía siempre activo por un puente olvidado y un error de inicialización del actuador que dejaba apagado el LED de reposo. Los comandos BLE no se ejecutaban por la configuración del fin de línea en la app y por un eco en el enlace que generaba una catarata de respuestas de error; se agregó al *firmware* un modo de diagnóstico y protecciones contra el eco (ver secciones 4.1 y 4.2). Para las pruebas se bajaron los mínimos de temperatura y tiempo. |
 | 02/12/2026 | Prueba integral en protoboard | Funcionamiento completo del sistema con todos los periféricos conectados, comandado desde el panel y desde Serial Bluetooth Terminal (ver sección 4.3). |
 | 03/12/2026 | Alarma relativa y *buzzer* definitivo | Se agregó la alarma de temperatura relativa al objetivo, se volvió a los límites normales de temperatura y tiempo, y se incorporó el *buzzer* TMB12A03 conectado directamente a PB13, que se probó con resultado correcto. |
-| 05/12/2026 | Diseño del PCB en KiCad | Placa de dos capas que se monta sobre la NUCLEO-F103RB y reúne todos los periféricos probados en protoboard (ver subsección 3.2.6). |
-| 11/12/2026 | Entrega 04: Esqueleto - Memoria_codigo| Entrega de un boceto de la memoria video código (.md) final, junto con el código desarrollado. |
-| En proceso | Fabricación y soldado del PCB | - |
+| 05/12/2026 | Diseño del PCB en KiCad (versión 1) | Placa de una capa que se monta sobre la NUCLEO-F103RB y reúne todos los periféricos probados en protoboard (ver subsección 3.2.6). |
+| 11/12/2026 | Entrega 04: esqueleto de la memoria | Entrega de un boceto de la memoria final (.md), junto con el código desarrollado. |
+| 14/12/2026 | Revisión del PCB (versión 2) | Al comparar el diseño con la asignación de pines del *firmware* se encontraron errores que se corrigieron antes de fabricar: el LED de SETPOINT iba a un pin de GND de la Nucleo, el conector del *buzzer* tenía 5 V y se reacomodaron los colores del LED RGB (ver subsección 3.2.6). |
+| [completar] | Fabricación y soldado del PCB | Placa versión 2 fabricada y soldada. |
+| 18/12/2026 | Pruebas sobre el PCB | En la primera prueba la temperatura quedaba fija (~137 °C), el módulo Bluetooth se vinculaba pero no enviaba el estado ni recibía comandos, y los LEDs de las cargas no encendían. Se corrigieron las conexiones de la NTC y del HM-10, y con eso el sistema completo funcionó sobre el PCB (ver sección 4.1). |
 | En proceso | Mediciones, video y memoria final | - |
 | En proceso | Entrega final | - |
 
 
-Además se ajustó el diagrama en bloques inicial con los cambios explicados previamente, quedando de la siguiente manera:
+A partir de los cambios de la tabla 3.1 se actualizó el diagrama en bloques de la figura 1.1. El diagrama final se presenta en la figura 3.1. Respecto del diseño inicial, los cambios fueron los siguientes:
+
+- Sensor de temperatura: quedó solo la NTC leída por el ADC; se descartó la termocupla tipo K con el MAX6675 por SPI.
+- Entradas: el teclado matricial previsto se reemplazó por tres botones (ENTER, NEXT y ESC), más el botón B1 de la Nucleo como STOP.
+- Indicadores: los tres LEDs de estado (IDLE, HEATING y SETPOINT) se unificaron en un LED RGB.
+- Etapa de potencia: los relés de las resistencias y del ventilador se reemplazaron por un LED por carga (ver subsección 3.2.5).
+- Memoria no volátil: la EEPROM externa por I2C se reemplazó por la última página de la Flash interna, con lo que dejó de usarse el bus I2C.
+- Luz interna: el potenciómetro y la salida PWM se mantuvieron en el *firmware* y se probaron en protoboard, pero no se incluyeron en el PCB final.
+
 <p align="center">
-<img width="3600" height="1661" alt="diagrama_bloques_horno" src="https://github.com/user-attachments/assets/5f16de54-6082-400d-a4cd-b924507c866c" />
-<p align="center"><em>Figura 3.1: Diagrama en bloques - Enumeración perifericós y conexiones.</em></p>
+<img width="90%" alt="diagrama_bloques_horno" src="https://github.com/user-attachments/assets/5f16de54-6082-400d-a4cd-b924507c866c" />
+</p>
+
+<p align="center"><em>Figura 3.1: Diagrama en bloques final, con los periféricos y sus conexiones.</em></p>
 
 ### 3.2 Diseño de hardware
 
@@ -332,26 +347,26 @@ La asignación final se presenta en la tabla 3.2.
 | Botón STOP (B1 de la placa) | GPIO entrada | PC13 | — |
 | DIP1 (superior) / DIP2 (inferior) | GPIO entrada, *pull-up* | PC0 / PC1 | A5 / A4 |
 | DIP3 (convección) / DIP4 (habilita BLE) | GPIO entrada, *pull-up* | PC2 / PC3 | CN7-35 / CN7-37 |
-| Potenciómetro | ADC1_IN0 | PA0 | A0 |
-| NTC | ADC1_IN1 | PA1 | A1 |
-| Luz interna | TIM3_CH3 (PWM) | PB0 | A3 |
-| HM-10 RXD / TXD | USART3 TX / RX (*partial remap*), 9600 bps; RX con *pull-up* | PC10 / PC11 | CN7-1 / CN7-2 |
+| NTC | ADC1_IN0 | PA0 | A0 |
+| Potenciómetro de la luz (solo en protoboard) | ADC1_IN1 | PA1 | A1 |
+| Luz interna (solo en protoboard) | TIM3_CH3 (PWM) | PB0 | A3 |
+| HM-10 RXD / TXD | USART3 TX / RX (*partial remap*), 9600 bps; RX con *pull-up* | PC10 / PC11 | CN7-1 / CN7-2 (en el PCB, con cables cruzados) |
 | LED resistencia superior / inferior / ventilador | GPIO salida | PC4 / PC5 / PC6 | CN10-34 / CN10-6 / CN10-4 |
 | LEDs de estado IDLE / HEATING / SETPOINT (LED RGB) | GPIO salida | PC8 / PC9 / PB12 | CN10-2 / CN10-1 / CN10-16 |
 | *Buzzer* TMB12A03 | GPIO salida (directo) | PB13 | CN10-30 |
 
-Aclaración, son los pines tentativos y los que se usaron para las pruebas, pueden modificarse al momento de la prueba con PCB. 
+La tabla corresponde a la versión final, sobre el PCB. En las pruebas en protoboard la NTC estaba en A1 y el potenciómetro en A0; como en el PCB el divisor de la NTC quedó conectado a A0, se intercambiaron los dos canales en `board.h` (ver sección 4.1).
 
 #### 3.2.3 Esquema eléctrico y circuitos de cada módulo
 
-El esquema completo se presenta en la figura 3.1. Los criterios de diseño de cada circuito fueron los siguientes:
+El esquema completo se presenta en la figura 3.2. Los criterios de diseño de cada circuito fueron los siguientes:
 
 - Botones y dip switches: se conectaron entre el pin y GND, con la resistencia de *pull-up* interna del micro. Por eso no llevan resistencias externas y son activos en bajo.
-- LEDs: los tres LEDs que representan las cargas, cada uno con una resistencia serie de 330 Ω. Además contamos con otro LED con misma resistencia para la luz interna manejado mediante PMW y por último el módulo RGB, que cuenta con resistencia interna propia.
+- LEDs: los tres LEDs que representan las cargas, cada uno con una resistencia serie de 330 Ω. El módulo RGB cuenta con sus propias resistencias. En las pruebas en protoboard hubo además un LED con 330 Ω para la luz interna, manejado por PWM, que no se incluyó en el PCB.
 - *Buzzer*: el TMB12A03 se conectó con su terminal positivo a PB13 y el negativo a GND, sin resistencia ni transistor. La salida en alto (3,3 V) lo hace sonar y en bajo lo apaga, por lo que en `board.h` se definió `BUZZER_ON` como `GPIO_PIN_SET`.
 - NTC: divisor entre 3,3 V y GND con la resistencia fija arriba y la NTC abajo (ver subsección 3.2.4). Nunca se alimentó a 5 V, porque la entrada del ADC no lo tolera.
-- Potenciómetro: entre 3,3 V y GND, con el cursor al ADC.
-- HM-10: conexión cruzada (TXD del módulo al RX del micro y viceversa), alimentado a 5 V.
+- Potenciómetro de la luz (solo en protoboard): entre 3,3 V y GND, con el cursor al ADC.
+- HM-10: conexión cruzada (TXD del módulo al RX del micro y viceversa), alimentado a 5 V. En el PCB el cruce se hizo con cables (ver sección 4.1).
 - LCD: alimentado a 5 V, RW a GND y contraste con un *trimpot* (RV1, de 1 kΩ en el PCB) y luz de fondo con una resistencia de 1 kΩ.
 
 
@@ -359,17 +374,17 @@ El esquema completo se presenta en la figura 3.1. Los criterios de diseño de ca
 <img width="90%" alt="esquema_electrico" src="imagenes/memoria/esquema_electrico.png" />
 </p>
 
-<p align="center"><em>Figura 3.1: Esquema eléctrico del controlador. </em></p>
+<p align="center"><em>Figura 3.2: Esquema eléctrico del controlador, exportado del proyecto de KiCad del PCB.</em></p>
 
 #### 3.2.4 Elección de la resistencia del divisor de la NTC
 
 Con la NTC abajo y la resistencia fija arriba, la tensión en la entrada del ADC es la de la ecuación (3.1):
 
-$$V_{ADC} = 3{,}3\ \text{V} \cdot \frac{R_{NTC}}{R_{NTC} + R_{fija}} \tag{3.1}$$
+$$V_{ADC} = 3{,}3\ \mathrm{V} \cdot \frac{R_{NTC}}{R_{NTC} + R_{fija}} \qquad (3.1)$$
 
-La resistencia de la NTC sigue la ecuación del parámetro B (3.2), con $R_0 = 100\ \text{k}\Omega$, $T_0 = 298{,}15\ \text{K}$ y $B = 3950\ \text{K}$:
+La resistencia de la NTC sigue la ecuación del parámetro B (3.2), con $R_0 = 100\ \mathrm{k\Omega}$, $T_0 = 298{,}15\ \mathrm{K}$ y $B = 3950\ \mathrm{K}$:
 
-$$R_{NTC}(T) = R_0 \cdot e^{B\left(\frac{1}{T} - \frac{1}{T_0}\right)} \tag{3.2}$$
+$$R_{NTC}(T) = R_0 \cdot e^{B\left(\frac{1}{T} - \frac{1}{T_0}\right)} \qquad (3.2)$$
 
 En el rango de cocción la NTC baja a valores del orden de 1 kΩ (por ejemplo, unos 0,74 kΩ a 200 °C). Con la resistencia fija original de 4,7 kΩ, la tensión quedaba comprimida cerca de 0 V y la resolución en ese rango era pobre. Por eso se cambió a 1 kΩ, que ubica la tensión cerca de la mitad del rango del ADC en la zona de trabajo. En el *firmware*, el valor de la resistencia fija se cargó con el valor medido con el tester (`NTC_R_FIX_OHM`).
 
@@ -390,25 +405,25 @@ En la propuesta, las resistencias y el ventilador se iban a manejar con relés. 
 
 #### 3.2.6 Diseño del PCB
 
-Para el prototipo final se diseñó en KiCad un PCB que funciona como *shield* de la NUCLEO-F103RB: se monta encima de ella y reúne en un solo lugar todos los componentes que en la etapa de pruebas estaban en el protoboard. La distribución de componentes y pistas se presenta en la figura 3.2, y la vista 3D de ambas caras en las figuras 3.3 y 3.4. El proyecto de KiCad está en la carpeta [`hardware/kicad/Placa`](hardware/kicad/Placa).
+Para el prototipo final se diseñó en KiCad un PCB que funciona como *shield* de la NUCLEO-F103RB: se monta encima de ella y reúne en un solo lugar todos los componentes que en la etapa de pruebas estaban en el protoboard. La distribución de componentes y pistas se presenta en la figura 3.3, y la vista 3D de ambas caras en las figuras 3.4 y 3.5. El proyecto de KiCad está en la carpeta [`hardware/kicad/Placa`](hardware/kicad/Placa).
 
 <p align="center">
 <img width="80%" alt="pcb_kicad_layout" src="imagenes/memoria/pcb_kicad_layout.jpeg" />
 </p>
 
-<p align="center"><em>Figura 3.2: Diseño del PCB en KiCad. Las pistas y el plano de masa están en la cara inferior. Al centro, los conectores hembra para los morpho CN7 y CN10 y los conectores macho tipo Arduino; abajo, el LCD.</em></p>
+<p align="center"><em>Figura 3.3: Diseño del PCB en KiCad. Las pistas y el plano de masa están en la cara inferior. Al centro, los conectores hembra para los morpho CN7 y CN10 y los conectores macho tipo Arduino; abajo, el LCD.</em></p>
 
 <p align="center">
 <img width="80%" alt="pcb_kicad_3d_superior" src="imagenes/memoria/pcb_kicad_3d_superior.jpeg" />
 </p>
 
-<p align="center"><em>Figura 3.3: Vista 3D de la cara superior del PCB con los componentes montados.</em></p>
+<p align="center"><em>Figura 3.4: Vista 3D de la cara superior del PCB con los componentes montados.</em></p>
 
 <p align="center">
 <img width="80%" alt="pcb_kicad_3d_inferior" src="imagenes/memoria/pcb_kicad_3d_inferior.jpeg" />
 </p>
 
-<p align="center"><em>Figura 3.4: Vista 3D de la cara inferior del PCB, con las pistas, el plano de masa y la identificación del grupo y de la materia.</em></p>
+<p align="center"><em>Figura 3.5: Vista 3D de la cara inferior del PCB, con las pistas, el plano de masa y la identificación del grupo y de la materia.</em></p>
 
 Las características principales de la placa se resumen en la tabla 3.4.
 
@@ -421,19 +436,32 @@ Las características principales de la placa se resumen en la tabla 3.4.
 | Ancho de pista | 1,5 mm en todas las pistas |
 | Plano de masa | Relleno de cobre conectado a GND en la cara inferior |
 | Vías | Ninguna |
-| Puentes | Dos resistencias de 0 Ω (R5 y R6) que llevan las señales E y RS del LCD por encima de otras pistas |
+| Puentes | Tres resistencias de 0 Ω: R5 y R6 llevan las señales E y RS del LCD, y R7 la del LED de SETPOINT, por encima de otras pistas |
 | Tecnología de montaje | Todos los componentes son de inserción (THT) |
 
 Los criterios del diseño fueron los siguientes:
 
-- Una sola capa de cobre: todas las pistas se trazaron en la cara inferior, sin vías. Esto simplifica la fabricación y el soldado manual; donde dos pistas debían cruzarse se usaron dos resistencias de 0 Ω como puentes.
+- Una sola capa de cobre: todas las pistas se trazaron en la cara inferior, sin vías. Esto simplifica la fabricación y el soldado manual; donde dos pistas debían cruzarse se usaron resistencias de 0 Ω como puentes.
 - Pistas anchas y plano de masa: el ancho de 1,5 mm sobra para las corrientes del circuito y tolera mejor un proceso de fabricación artesanal. El relleno de cobre a GND reduce la resistencia del retorno y el ruido sobre la lectura de la NTC.
 - Conexión con la Nucleo: la placa lleva tiras de pines hembra para los dos conectores *morpho* (J5 para CN7 y J6 para CN10) y tiras macho para los conectores tipo Arduino (J2 para D0–D7, J4 para D8–D15 y J3 para A0–A5) y para el conector de alimentación (J1). Así quedan disponibles los pines que no están en los conectores Arduino (PC0–PC11, PB12, PB13) sin cables sueltos, y la placa toma 3,3 V, 5 V y GND de la Nucleo.
-- Distribución por función: a la izquierda, los indicadores (LED RGB de estado y los tres LEDs que representan las resistencias y el ventilador, cada uno de estos últimos con su resistencia de 330 Ω) y el conector rotulado "Teclado" (J8), al que se conectan los botones ENTER, NEXT y ESC; a la derecha, el conector del módulo HM-10 (J7), el bloque de *dip switches* (SW1) y la NTC (TH1); abajo, el LCD 16×2 (DS1) con su *trimpot* de contraste (RV1) y la resistencia de la luz de fondo (R4, 1 kΩ), y el conector del *buzzer* (J9).
+- Distribución por función: a la izquierda, los indicadores (LED RGB de estado y los tres LEDs que representan las resistencias y el ventilador, cada uno de estos últimos con su resistencia de 330 Ω) y el conector rotulado "Teclado" (J8), al que se conectan los botones ENTER, NEXT y ESC; a la derecha, el conector del módulo HM-10 (J7), el bloque de *dip switches* (SW1) y la NTC (TH1); abajo, el LCD 16×2 (DS1) con su *trimpot* de contraste (RV1) y la resistencia de la luz de fondo (R4, 1 kΩ), y el *buzzer* (BZ1), soldado directamente a la placa.
 - Divisor de la NTC ajustable: la resistencia fija del divisor de la NTC se reemplazó por un *trimpot* de 1 kΩ (RV2) conectado como resistencia variable. Permite calibrar la lectura ajustando su valor y cargando el valor medido en `NTC_R_FIX_OHM`.
-- Módulos enchufables: el HM-10, el LCD y el *buzzer* van en conectores, de modo que pueden retirarse para depurar o reemplazarse sin desoldar.
+- Módulos enchufables: el HM-10 y el LCD van en conectores, de modo que pueden retirarse para depurar o reemplazarse sin desoldar.
 - Puntos de masa: dos conectores de dos pines (sin referencia en el diseño) llevan GND, para conectar la punta del osciloscopio o del tester durante las mediciones.
 - Identificación: la placa lleva el nombre de la materia y los apellidos de los integrantes del grupo.
+
+Antes de mandar a fabricar, se revisó la lista de conexiones del PCB (*netlist*) contra la asignación de pines del *firmware* (tabla 3.2) y el *pinout* de la Nucleo [3]. En la primera versión se encontraron tres problemas, que se corrigieron en la versión 2:
+
+- El LED de SETPOINT estaba conectado al pin 20 de CN10, que en la Nucleo es GND, en lugar del pin 16 (PB12). Se corrigió la pista, con un puente de 0 Ω (R7) para cruzar otras pistas.
+- El *buzzer* iba en un conector de tres pines que incluía 5 V. Como el TMB12A03 se maneja directamente desde PB13, se reemplazó por el *buzzer* soldado (BZ1) entre PB13 y GND.
+- Se reasignaron los canales del LED RGB, con el rojo para HEATING (tabla 2.2). [confirmar: en el diseño de la versión 2 el verde quedó en SETPOINT y el azul en IDLE, mientras que la tabla 2.2 indica verde para IDLE y azul para SET POINT]
+
+Al probar la placa fabricada aparecieron otros dos errores de conexión, que se describen en la sección 4.1 junto con su solución:
+
+- La NTC llegaba al pin A0 (PA0), pero el *firmware* la leía en A1 (PA1), por lo que la temperatura quedaba fija. Se resolvió en el *firmware*, intercambiando los canales del ADC.
+- Las líneas TX y RX del HM-10 no quedaban cruzadas con las de la USART3, por lo que el módulo se vinculaba con el celular pero no había comunicación en ningún sentido. Se resolvió conectando el módulo con cables cruzados.
+
+Las figuras 3.3 a 3.5 corresponden a la primera versión del diseño; la versión 2 conserva la misma distribución, con las correcciones mencionadas. [completar: reemplazar por las imágenes de la versión 2 o por fotos de la placa soldada]
 
 
 ### 3.3 Diseño de firmware
@@ -449,39 +477,13 @@ El *firmware* se programó *bare metal* (sin sistema operativo) como un ETS (*Ev
 - `app_update()` ejecuta una vuelta del *super-loop* por cada *tick* pendiente: recorre la lista de tareas (`task_cfg_list[]`) y llama al *update* de cada una, midiendo su tiempo de ejecución.
 - Entre vueltas, el núcleo se duerme con la instrucción `WFI` (*Wait For Interrupt*) y lo despierta la próxima interrupción. Esta función se habilita con `APP_LOW_POWER` en `app.h`.
 
-Cada tarea sigue el patrón del TP3: un archivo `.c` con su máquina de estados, un `_attribute.h` con los estados, eventos y la estructura de datos, y un `_interface` con las funciones que usan las demás tareas para enviarle eventos (por ejemplo, `put_event_task_system()`). Las tareas se comunican por colas de eventos y nunca se llaman entre sí directamente. El esquema se ilustra en la figura 3.5.
+Cada tarea sigue el patrón del TP3: un archivo `.c` con su máquina de estados, un `_attribute.h` con los estados, eventos y la estructura de datos, y un `_interface` con las funciones que usan las demás tareas para enviarle eventos (por ejemplo, `put_event_task_system()`). Las tareas se comunican por colas de eventos y nunca se llaman entre sí directamente. El esquema se ilustra en la figura 3.6.
 
-```mermaid
-flowchart LR
-    subgraph Entradas
-        S[task_sensor<br/>botones y dips]
-        A[task_adc<br/>pot y NTC]
-        B[task_ble<br/>HM-10]
-    end
-    subgraph Proceso
-        SYS[task_system<br/>statechart del horno]
-        C[task_control<br/>ON/OFF con histéresis]
-        E[task_eeprom<br/>Flash interna]
-    end
-    subgraph Salidas
-        ACT[task_actuator<br/>LEDs y buzzer]
-        P[task_pwm<br/>luz interna]
-        D[task_display<br/>LCD]
-    end
-    S -- eventos --> SYS
-    A -- temperatura / falla --> SYS
-    B -- comandos --> SYS
-    SYS -- estado --> B
-    SYS -- setpoint y modo --> C
-    A -- temperatura --> C
-    C -- encender/apagar cargas --> ACT
-    SYS -- eventos --> ACT
-    SYS -- guardar/cargar --> E
-    SYS -- textos --> D
-    A -- potenciómetro --> P
-```
+<p align="center">
+<img width="95%" alt="diagrama_tareas" src="imagenes/memoria/diagrama_tareas.png" />
+</p>
 
-<p align="center"><em>Figura 3.5: Tareas del firmware y eventos que intercambian. Las flechas indican el sentido de los eventos enviados por las colas de cada tarea.</em></p>
+<p align="center"><em>Figura 3.6: Tareas del firmware agrupadas según el esquema escuchar, procesar y actuar, y la información que intercambian. Las flechas indican el sentido de los eventos y datos; la línea punteada indica los mensajes que `task_system` envía a la app. En gris, `task_pwm`, que sigue en el firmware pero no tiene hardware en el PCB.</em></p>
 
 #### 3.3.2 Tareas
 
@@ -498,47 +500,20 @@ Las tareas, en el orden en que se ejecutan en cada vuelta, se describen en la ta
 | `task_control` | Nueva | Control ON/OFF con histéresis de las resistencias elegidas con los dips. | — |
 | `task_eeprom` | Nueva | Guarda y recupera las recetas y la última configuración en la última página de la Flash interna. | Flash |
 | `task_actuator` | TP3 (ampliada) | Maneja los LEDs de cargas, los LEDs de estado y el *buzzer* con modos OFF, ON, BLINK y PULSE. | GPIO |
-| `task_pwm` | TP4 (modificada) | Fija el ciclo de trabajo de la luz interna según el potenciómetro. | TIM3_CH3 |
+| `task_pwm` | TP4 (modificada) | Fija el ciclo de trabajo de la luz interna según el potenciómetro. Sigue en el *firmware*, aunque el PCB final no tiene la luz. | TIM3_CH3 |
 | `task_display` | TP3 | Escribe en el LCD los textos que pide `task_system`, sin bloquear. | GPIO |
 
 En `task_pwm` se reemplazó la función `setPWM()` del TP4, que detenía y volvía a inicializar el *timer* en cada llamada, por una escritura directa del registro de comparación (`__HAL_TIM_SET_COMPARE()`). Así se evitaron cortes en la señal al mover el potenciómetro.
 
 #### 3.3.3 Máquina de estados del sistema
 
-La lógica del horno se modeló con un *statechart* con tres modos de operación: NORMAL, SET_UP y FALLA. Se ilustra en la figura 3.6.
+La lógica del horno se modeló con un *statechart* con tres modos de operación: NORMAL, SET_UP y FALLA. Se ilustra en la figura 3.7.
 
-```mermaid
-stateDiagram-v2
-    [*] --> IDLE
-    IDLE --> MENU: ENTER
-    MENU --> IDLE: ESC
-    MENU --> SET_TEMP: modo manual
-    SET_TEMP --> SET_TIME: ENTER
-    SET_TIME --> SET_TEMP: ESC
-    SET_TEMP --> MENU: ESC
-    SEL_RECIPE --> MENU: ESC
-    SET_TIME --> PREHEAT: ENTER
-    MENU --> SEL_RECIPE: receta
-    SEL_RECIPE --> PREHEAT: ENTER
-    IDLE --> PREHEAT: START / RUN (app)
-    PREHEAT --> PAUSED: NEXT o PAUSE
-    PREHEAT --> COOKING: T ≥ objetivo / bip
-    COOKING --> PAUSED: NEXT o PAUSE
-    PAUSED --> COOKING: ENTER o START
-    PAUSED --> PREHEAT: ENTER o START (si se pausó precalentando)
-    COOKING --> DONE: tiempo = 0 / buzzer repetitivo
-    DONE --> IDLE: ENTER, ESC o STOP
-    PREHEAT --> IDLE: STOP
-    COOKING --> IDLE: STOP
-    PAUSED --> IDLE: STOP
-    IDLE --> FAULT: T ≥ 255 °C o falla de sensor
-    PREHEAT --> FAULT: T ≥ 255 °C, T > objetivo + margen o falla de sensor
-    COOKING --> FAULT: T ≥ 255 °C, T > objetivo + margen o falla de sensor
-    PAUSED --> FAULT: T ≥ 255 °C, T > objetivo + margen o falla de sensor
-    FAULT --> IDLE: ESC o B1 con la causa superada
-```
+<p align="center">
+<img width="90%" alt="statechart" src="imagenes/memoria/statechart.png" />
+</p>
 
-<p align="center"><em>Figura 3.6: Statechart del horno. Modo SET_UP: MENU, SET_TEMP, SET_TIME y SEL_RECIPE. Modo NORMAL: IDLE, PREHEAT, COOKING, PAUSED y DONE. Modo FALLA: FAULT, que apaga todas las cargas, activa el buzzer continuo y hace titilar los LEDs. STOP agrupa B1, el comando de la app y ESC confirmado en dos pasos.</em></p>
+<p align="center"><em>Figura 3.7: Statechart del horno. Modo SET_UP: MENU, SET_TEMP, SET_TIME y SEL_RECIPE. Modo NORMAL: IDLE, DONE y los estados de cocción (PREHEAT, COOKING y PAUSED). Modo FALLA: FAULT, que apaga todas las cargas, activa el buzzer continuo y hace titilar los LEDs. Las transiciones que salen del recuadro «En cocción» valen para sus tres estados. STOP agrupa B1, el comando de la app y ESC confirmado en dos pasos.</em></p>
 
 Los aspectos principales de su diseño fueron:
 
@@ -578,7 +553,7 @@ Para las pruebas sin NTC se agregó la opción `ADC_SIMULATE_TEMP_WITH_POT`, que
 
 #### 3.3.5 Control de temperatura y alarmas
 
-Se usó un control ON/OFF con histéresis (`CTRL_HYST_C`, de 3 °C): las resistencias elegidas se encienden cuando la temperatura baja de $T_{obj} - 3\ °C$ y se apagan cuando supera $T_{obj} + 3\ °C$. Entre esos dos valores mantienen el estado en que estaban. Sin la histéresis, el ruido de la NTC (del orden de ±1 °C) haría conmutar las cargas muchas veces por segundo alrededor del objetivo. Además, entre dos conmutaciones tienen que pasar al menos 2 s (`CTRL_MIN_SWITCH_MS`), para proteger los relés de la versión con etapa de potencia. El precalentamiento se da por terminado cuando la temperatura llega a 5 °C del objetivo (`CTRL_SETPOINT_BAND_C`); en ese momento se enciende el LED SETPOINT y empieza a correr el tiempo. Se eligió este control porque las resistencias reales se conmutarían con relés, que no admiten conmutación rápida, y porque la inercia térmica de un horno hace innecesario un PID para el alcance del prototipo.
+Se usó un control ON/OFF con histéresis (`CTRL_HYST_C`, de 3 °C): las resistencias elegidas se encienden cuando la temperatura baja de $T_{obj} - 3$ °C y se apagan cuando supera $T_{obj} + 3$ °C. Entre esos dos valores mantienen el estado en que estaban. Sin la histéresis, el ruido de la NTC (del orden de ±1 °C) haría conmutar las cargas muchas veces por segundo alrededor del objetivo. Además, entre dos conmutaciones tienen que pasar al menos 2 s (`CTRL_MIN_SWITCH_MS`), para proteger los relés de la versión con etapa de potencia. El precalentamiento se da por terminado cuando la temperatura llega a 5 °C del objetivo (`CTRL_SETPOINT_BAND_C`); en ese momento se enciende el LED SETPOINT y empieza a correr el tiempo. Se eligió este control porque las resistencias reales se conmutarían con relés, que no admiten conmutación rápida, y porque la inercia térmica de un horno hace innecesario un PID para el alcance del prototipo.
 
 Además del control, el sistema tiene dos alarmas de temperatura independientes, que se comparan en la tabla 3.7.
 
@@ -596,7 +571,7 @@ Además del control, el sistema tiene dos alarmas de temperatura independientes,
 
 El límite relativo se calcula con la ecuación (3.3), donde $T_{obj}$ es la temperatura objetivo elegida en el menú, con `SET` desde la app o con una receta:
 
-$$T_{alarma} = T_{obj} + \Delta T_{margen} \tag{3.3}$$
+$$T_{alarma} = T_{obj} + \Delta T_{margen} \qquad (3.3)$$
 
 Por ejemplo, con un objetivo de 180 °C la alarma relativa se dispara a 190 °C, mientras que la absoluta sigue en 255 °C. Si se cambia el objetivo, el límite se recalcula solo.
 
@@ -615,7 +590,7 @@ En las pruebas de funcionamiento en protoboard el margen se bajó a 3 °C (antes
 
 Las recetas y la última configuración se guardan en la última página de la Flash (1 KB en `0x0801FC00`). Para que el código no la pise, se redujo en el *linker script* la región de Flash de 128 KB a 127 KB. Al iniciar, `task_eeprom` lee la página y valida su contenido; si no es válido, carga los valores por defecto (180 °C, 30 min y cuatro recetas de ejemplo).
 
-El borrado de una página de Flash detiene el acceso a la memoria durante unos milisegundos, por lo que es la única operación bloqueante del sistema. Se limitó a los momentos en que el usuario guarda una receta, nunca durante una cocción. 
+Mientras se borra o se programa la Flash, el STM32F103 no puede leerla, por lo que el núcleo queda detenido hasta que termina la operación [10]. Es la única operación bloqueante del sistema: se midió un tiempo de ejecución de `task_eeprom` de unos 22,8 ms al grabar (ver sección 4.5), acorde con el tiempo de borrado de página de 20 ms a 40 ms de la hoja de datos [2]. Para que ocurra pocas veces, solo se graba si el contenido cambió y 2 s después del último cambio (`DEL_EE_WRITE_DELAY_MS`), lo que agrupa varios cambios en una sola grabación. En la práctica se graba al guardar una receta (`REC`) y al iniciar una cocción con una configuración distinta de la última guardada; en este último caso, la grabación ocurre durante los primeros segundos del precalentamiento. 
 
 #### 3.3.7 Comunicación BLE
 
@@ -744,6 +719,8 @@ El código 3.3 es la alarma relativa al objetivo de `task_system.c`, que se ejec
 
 #### 3.3.9 Pantallas del LCD
 
+El LCD de 16×2 es la interfaz local del horno: en cada estado del *statechart*, `task_system` arma el texto de las dos filas y se lo pasa a `task_display`. La tabla 3.9 resume lo que se muestra en cada estado: en reposo y durante la cocción, la temperatura medida y la objetivo, el tiempo restante y la fuente de calor elegida; en los estados de configuración, el valor que se está editando; y en FALLA, la causa de la alarma. La bienvenida y las pantallas de cancelación y de falta de resistencia se muestran durante 2 s, y luego se vuelve al estado correspondiente.
+
 <p align="center"><em>Tabla 3.9: Pantallas del LCD en cada estado. Los valores numéricos son de ejemplo. En el indicador de fuente de calor, S, I y V corresponden a la resistencia superior, la inferior y el ventilador; un guion indica que está apagado.</em></p>
 
 | Estado | Fila 1 | Fila 2 |
@@ -781,14 +758,16 @@ Cada módulo se probó primero por separado en protoboard. Los resultados se pre
 | LCD | Pantalla de reposo y navegación del menú. | Al principio el LCD no mostraba nada aunque el *firmware* escribía bien la memoria del display (verificado con *Live Expressions*). Se encontró un problema de conexionado y se corrigió, ya que se lo estaba alimentando con menor tensión de la necesaria para el correcto funcionamiento del display. Además se ajustó el potenciómetro para el brillo exacto. | ✅ |
 | Botones y dips | Lectura con antirrebote y eventos en *Live Expressions*; lectura directa del registro de entrada del puerto C (`GPIOC->IDR`, dirección `0x40011008`). | DIP1 (PC0) leía siempre activo aunque estuviera abierto. La causa era un puente de A5 a GND que se había usado para simular el dip antes de tenerlo; A5 es el mismo pin que PC0. Al quitarlo, los 4 dips leyeron correctamente. | ✅ |
 | NTC | Lectura a temperatura ambiente y calentando el sensor con los dedos. | Se verificó una temperatura ambiente acorde (21°C) y un aumento en la misma al ser expuesta al calor humano. | ✅ |
-| Potenciómetro y PWM | Variación del brillo de la luz interna. | Se verificó un correcto funcionamiento. | ✅ |
+| Potenciómetro y PWM | Variación del brillo de la luz interna. | Se verificó un correcto funcionamiento en protoboard. Esta función no se incluyó en el PCB final. | ✅ |
 | *Buzzer* TMB12A03 | Patrones corto, repetitivo y continuo. | Conectado directamente a PB13, sonaron correctamente los tres patrones: pitido corto al confirmar o iniciar, intermitente al terminar la cocción y continuo en FALLA. | ✅ |
 | LEDs de cargas y de estado | Encendido según el estado y la fuente de calor. | Funcionaron correctamente. | ✅ |
 | HM-10 | Vinculación con Serial Bluetooth Terminal, recepción de la línea de estado y envío de comandos. | La placa transmitía bien (llegaban los `ST:` cada 1 s), pero los comandos no se ejecutaban. Había dos causas: la app no enviaba fin de línea y en el enlace aparecía un eco que generaba unas 20 respuestas `ERR:CMD` por segundo. Con el modo `BLE_TEST_ECHO` se verificó que a PC11 entraban caracteres que nadie había escrito, con el ritmo de los intervalos de conexión BLE (unos 45 ms), lo que ubicó el origen del lado Bluetooth y no en el cableado. Con LF en la app y las protecciones de la subsección 3.3.7, los comandos funcionaron. | ✅ |
 | Alimentación compartida de 5 V | Conexión y desconexión del HM-10 con la placa encendida. | Al desconectar el VCC del módulo con la placa encendida, la caída en la línea de 5 V reiniciaba el LCD, que quedaba mostrando cuadrados hasta un *reset*. Se adoptó como procedimiento conectar y desconectar módulos con la placa apagada. | ✅ |
-| PCB soldado | Continuidad de las pistas antes de alimentar y repetición de todos los ensayos anteriores. | Pendiente de prueba | ⏳ |
+| PCB soldado: temperatura | Lectura de la NTC a temperatura ambiente y calentándola con los dedos. | La temperatura quedaba fija en unos 137 °C y no cambiaba al tocar la NTC. El divisor de la NTC estaba conectado a A0 (PA0) y el *firmware* lee la NTC en A1 (PA1), es decir, un pin sin nada conectado. Como el potenciómetro no está en el PCB, se resolvió en el *firmware* sin tocar la placa: en `board.h` se intercambiaron `ADC_CHANNEL_NTC` y `ADC_CHANNEL_POT`, de modo que la NTC se lee en el canal 0 (PA0). Con eso la lectura volvió a seguir la temperatura. | ✅ |
+| PCB soldado: Bluetooth | Vinculación con Serial Bluetooth Terminal, recepción del estado y envío de comandos. | El módulo se vinculaba con el celular, pero no llegaba el estado ni se ejecutaban los comandos. En el PCB, TX y RX del HM-10 quedaban conectados con TX y RX de la USART3 sin cruzar. Se corrigió conectando el módulo con cables cruzados en lugar de enchufarlo directo en el conector J7: TXD del módulo a PC11 (RX de la USART3) y RXD a PC10 (TX). Con eso llegó el estado y se ejecutaron los comandos. | ✅ |
+| PCB soldado: LEDs de las cargas | Encendido de los LEDs al iniciar una cocción con DIP1 o DIP2 activos. | No encendían, pero no por un problema propio: con la lectura fija de 137 °C, el control veía el horno siempre por encima del objetivo y nunca encendía las resistencias. Con la NTC corregida funcionaron. | ✅ |
+| PCB soldado: resto de los módulos | Continuidad de las pistas antes de alimentar y repetición de los ensayos anteriores (LCD, botones, dips, LED RGB, *buzzer*). | Funcionaron correctamente. | ✅ |
 
-Los videos de las primeras pruebas en protoboard, presentados junto con el informe de avance, están en [esta carpeta de Google Drive](https://drive.google.com/drive/folders/1ZyYUTGAAnOTyrctYwx_wdTOUeB4koOtX) (acceso con cuenta FIUBA).
 
 ### 4.2 Pruebas funcionales del firmware
 
@@ -824,73 +803,95 @@ Durante esta etapa también se encontró que, al copiar a mano fragmentos de arc
 
 ### 4.3 Pruebas de integración
 
-La prueba de integración consistió en recorrer los tres casos de uso con todos los periféricos conectados. Se hizo primero en protoboard, con resultado exitoso, y luego sobre el PCB soldado. Los resultados se presentan en la tabla 4.3.
+La prueba de integración consistió en recorrer los tres casos de uso con todos los periféricos conectados. Se hizo primero en protoboard y luego sobre el PCB soldado, una vez corregidas las conexiones de la NTC y del HM-10; en los dos casos con resultado exitoso. Los resultados se presentan en la tabla 4.3.
 
 <p align="center"><em>Tabla 4.3: Pruebas de integración.</em></p>
 
 | Prueba | Protoboard | PCB soldado |
 | :--- | :---: | :---: |
-| Cocción manual completa desde el panel (caso de uso 1) | ✅ | ⏳ |
-| Cocción desde la app con `SET` y `START` (caso de uso 2) | ✅ | ⏳ |
-| Guardado de una receta con `REC`, *reset* de la placa y ejecución con `RUN` | ✅ | ⏳ |
-| Pausa y reanudación desde el panel y desde la app | ✅ | ⏳ |
-| STOP desde B1, desde la app y con ESC en dos pasos (caso de uso 3) | ✅ | ⏳ |
-| Cambio de la fuente de calor con los dips durante la cocción | ✅ | ⏳ |
-| Falla de sensor (NTC desconectada), alerta en LCD y app, y salida de FAULT | ✅ | ⏳ |
-| Sobretemperatura simulada con el potenciómetro (`ADC_SIMULATE_TEMP_WITH_POT`) | ✅ | ⏳ |
-| Alarma relativa, con los valores de prueba (margen de 3 °C): `SET:20,5`, `START` y NTC calentada por encima de 23 °C durante 3 s | ✅ | ⏳ |
-| Señalización con el *buzzer* en confirmación, fin de cocción y FALLA | ✅ | ⏳ |
-| `START` sin resistencia elegida (respuesta `ERR:NO_HEAT_SOURCE`) | ✅ | ⏳ |
-| Recuperación de la configuración tras un reinicio | ✅ | ⏳ |
+| Cocción manual completa desde el panel (caso de uso 1) | ✅ | ✅ |
+| Cocción desde la app con `SET` y `START` (caso de uso 2) | ✅ | ✅ |
+| Guardado de una receta con `REC`, *reset* de la placa y ejecución con `RUN` | ✅ | ✅ |
+| Pausa y reanudación desde el panel y desde la app | ✅ | ✅ |
+| STOP desde B1, desde la app y con ESC en dos pasos (caso de uso 3) | ✅ | ✅ |
+| Cambio de la fuente de calor con los dips durante la cocción | ✅ | ✅ |
+| Falla de sensor (NTC desconectada), alerta en LCD y app, y salida de FAULT | ✅ | ✅ |
+| Sobretemperatura simulada con el potenciómetro (`ADC_SIMULATE_TEMP_WITH_POT`) | ✅ | No aplica (el PCB no tiene potenciómetro) |
+| Alarma relativa, con los valores de prueba (margen de 3 °C): objetivo apenas por encima de la temperatura ambiente (por ejemplo, `SET:25,5`), `START` y NTC calentada por encima del objetivo + 3 °C durante 3 s | ✅ | ✅ |
+| Señalización con el *buzzer* en confirmación, fin de cocción y FALLA | ✅ | ✅ |
+| `START` sin resistencia elegida (respuesta `ERR:NO_HEAT_SOURCE`) | ✅ | ✅ |
+| Recuperación de la configuración tras un reinicio | ✅ | ✅ |
 
 En protoboard, todas las pruebas se hicieron con el sistema completo conectado y comandado desde el panel y desde Serial Bluetooth Terminal. Para recorrer los ciclos en poco tiempo se usaron los valores de prueba de la tabla 3.6. Con `SET:30,1` y luego `START`, el horno pasó a precalentamiento; al calentar la NTC con los dedos alcanzó el objetivo, pasó a cocción y terminó al minuto. La secuencia de comandos usada para verificar el enlace fue `STATUS`, `SET:30,1`, `START`, `PAUSE`, `START` y `STOP`, controlando en cada paso la respuesta en la app, el LCD y los LEDs.
 
-El video del funcionamiento está disponible en [esta carpeta de Google Drive](https://drive.google.com/drive/folders/1ZyYUTGAAnOTyrctYwx_wdTOUeB4koOtX) (acceso con cuenta FIUBA). (Falta el video con PCB)
+La alarma relativa solo se arma cuando la temperatura estuvo al menos una vez por debajo del límite (subsección 3.3.5). En la primera prueba sobre el PCB se eligió un objetivo de 15 °C, por debajo de la temperatura ambiente, y la alarma no cortó aunque la NTC llegó a 30 °C: el comportamiento era el esperado, pero el caso de prueba no servía. Se repitió con un objetivo apenas por encima de la temperatura ambiente, de modo que la NTC arrancara por debajo del límite, y la alarma cortó correctamente.
+
+El video del funcionamiento, grabado sobre el PCB soldado, está disponible en [completar: link al video sobre el PCB].
 
 
 ### 4.4 Console y Build Analyzer
 
-La ocupación de memoria de la versión definitiva, según la salida de la consola de compilación y el *Build Analyzer* de STM32CubeIDE, se presenta en las tablas 4.4 y 4.5 y en la figura 4.1.
+La ocupación de memoria de la versión definitiva se obtuvo de la salida de `arm-none-eabi-size` en la consola de compilación de STM32CubeIDE (código 4.1) y del *Build Analyzer* (figura 4.1). La compilación terminó sin errores ni advertencias.
+
+```
+arm-none-eabi-size  tdse-tf_horno.elf
+   text    data     bss     dec     hex filename
+  44812     200    3384   48396    bd0c tdse-tf_horno.elf
+Build Finished. 0 errors, 0 warnings.
+```
+
+<p align="center"><em>Código 4.1: Salida de la consola de compilación (configuración Debug).</em></p>
+
+El tamaño de cada sección se presenta en la tabla 4.4.
 
 <p align="center"><em>Tabla 4.4: Tamaño por sección.</em></p>
 
-| Sección | Tamaño [bytes] |
-| :--- | :---: |
-| `.text` | pendiente |
-| `.data` | pendiente |
-| `.bss` | pendiente |
+| Sección | Contenido | Tamaño [bytes] |
+| :--- | :--- | :---: |
+| `.text` | Código y constantes (en Flash) | 44812 |
+| `.data` | Variables inicializadas (copia en Flash y en RAM) | 200 |
+| `.bss` | Variables sin inicializar, más la pila y el *heap* mínimos reservados por el *linker script* (1536 bytes) | 3384 |
+
+La Flash ocupada es la suma de `.text` y `.data`, y la RAM ocupada, la de `.data` y `.bss`. Los porcentajes de la tabla 4.5 se calcularon sobre las regiones definidas en el *linker script*, donde la Flash es de 127 KB porque la última página se reservó para las recetas (subsección 3.3.6).
 
 <p align="center"><em>Tabla 4.5: Ocupación por región.</em></p>
 
 | Región | Usado [bytes] | Total [bytes] | Uso [%] |
 | :--- | :---: | :---: | :---: |
-| FLASH | pendiente | 130048 (127 KB) | pendiente |
-| RAM | pendiente | 20480 (20 KB) | pendiente |
+| FLASH | 45012 | 130048 (127 KB) | 34,6 |
+| RAM | 3584 | 20480 (20 KB) | 17,5 |
+
+Quedan libres alrededor del 65 % de la Flash y del 82 % de la RAM, por lo que hay lugar para las mejoras de la sección 5.3. La compilación medida es la de depuración (Debug); una compilación optimizada (Release) ocuparía menos Flash.
 
 <p align="center">
 <img width="80%" alt="build_analyzer" src="imagenes/memoria/build_analyzer.png" />
 </p>
 
-<p align="center"><em>Figura 4.1: Captura del Build Analyzer de la versión definitiva.</em></p>
+<p align="center"><em>Figura 4.1: Captura del Build Analyzer de la versión definitiva. [completar: captura]</em></p>
 
 ### 4.5 Medición y análisis de WCET por tarea
 
-El tiempo de ejecución de cada tarea se midió con el contador de ciclos del núcleo, como en los trabajos prácticos, y se registró el peor caso observado (WCET, *Worst Case Execution Time*). Para que el peor caso fuera representativo, durante la medición se ejercitaron todos los caminos pesados: navegación del menú, redibujado del LCD, comandos BLE, guardado de recetas y paso a FAULT. Los resultados se presentan en la tabla 4.6.
+El tiempo de ejecución de cada tarea se midió con el contador de ciclos del núcleo (DWT), como en los trabajos prácticos. En cada vuelta, `app_update()` guarda para cada tarea, en el arreglo `task_dta_list[]`, la cantidad de ejecuciones (NOE), el tiempo de la última (LET), el mejor caso (BCET, *Best Case Execution Time*) y el peor caso observado (WCET, *Worst Case Execution Time*), todos en µs. Los valores se leyeron con *Live Expressions* sobre el PCB, después de unos 78 minutos de funcionamiento (NOE ≈ 4,68 millones de ejecuciones por tarea). Durante ese tiempo se ejercitaron los caminos más pesados: navegación del menú, redibujado del LCD, comandos BLE, guardado de recetas y paso a FAULT [confirmar]. Los resultados se presentan en la tabla 4.6.
 
-<p align="center"><em>Tabla 4.6: Tiempos de ejecución medidos por tarea.</em></p>
+<p align="center"><em>Tabla 4.6: Tiempos de ejecución medidos por tarea sobre el PCB.</em></p>
 
-| Tarea | BCET [µs] | WCET [µs] | Período [ms] | Condición del peor caso |
-| :--- | :---: | :---: | :---: | :--- |
-| `task_sensor` | pendiente | pendiente | 1 | |
-| `task_adc` | pendiente | pendiente | 1 | |
-| `task_ble` | pendiente | pendiente | 1 | |
-| `task_system` | pendiente | pendiente | 1 | |
-| `task_control` | pendiente | pendiente | 1 | |
-| `task_eeprom` | pendiente | pendiente | 1 | Borrado de página (bloqueante) |
-| `task_actuator` | pendiente | pendiente | 1 | |
-| `task_pwm` | pendiente | pendiente | 1 | |
-| `task_display` | pendiente | pendiente | 1 | |
-| **Total** | | **pendiente** | | |
+| Índice | Tarea | BCET [µs] | WCET [µs] | Período [ms] | Condición del peor caso |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| 0 | `task_sensor` | 23 | 35 | 1 | Antirrebote de los cuatro botones y los cuatro dips; el peor caso, al generar eventos. |
+| 1 | `task_adc` | 2 | 81 | 1 | Fin de conversión de la NTC: promedio y cálculo de la temperatura con la ecuación (3.2), con `logf()` emulado por *software* (el Cortex-M3 no tiene FPU). |
+| 2 | `task_ble` | 2 | 172 | 1 | Interpretación de una línea recibida y armado de la línea de estado con `snprintf()`. |
+| 3 | `task_system` | 4 | 215 | 1 | Cambio de estado con armado de los textos del LCD con `snprintf()`. |
+| 4 | `task_control` | 3 | 13 | 1 | Decisión de encendido o apagado de las cargas. |
+| 5 | `task_eeprom` | 2 | 22779 | 1 | Grabación en Flash: borrado de página y programación (bloqueante, ver subsección 3.3.6). |
+| 6 | `task_actuator` | 14 | 26 | 1 | Actualización de los LEDs y del *buzzer*. |
+| 7 | `task_pwm` | 1 | 12 | 1 | Actualización del ciclo de trabajo. |
+| 8 | `task_display` | 2 | 89 | 1 | Escritura de caracteres en el LCD. |
+| | **Total sin grabación en Flash** | | **645** | | Suma de los WCET, tomando 2 µs para `task_eeprom` cuando no graba. |
+| | **Total con grabación en Flash** | | **23422** | | Suma de todos los WCET medidos. |
+
+`task_eeprom` es la única tarea cuyo peor caso supera el período de 1 ms: corresponde a la grabación de la Flash descripta en la subsección 3.3.6. Sin contar esa grabación, la tarea más pesada es `task_system`, con 215 µs.
+
+En una vuelta típica la suma de los últimos tiempos medidos (LET) fue de 57 µs, es decir, que la CPU trabaja menos del 6 % de cada milisegundo y el resto del tiempo duerme (sección 4.8).
 
 
 
@@ -898,13 +899,19 @@ El tiempo de ejecución de cada tarea se midió con el contador de ciclos del n�
 
 El factor de uso de la CPU se calculó con la ecuación (4.1), donde $C_i$ es el WCET de la tarea $i$ y $T_i$ su período:
 
-$$U = \sum_{i=1}^{n} \frac{C_i}{T_i} \tag{4.1}$$
+$$U = \sum_{i=1}^{n} \frac{C_i}{T_i} \qquad (4.1)$$
 
-Como todas las tareas se ejecutan en cada vuelta de 1 ms, la ecuación se reduce a la suma de los WCET dividida por 1000 µs. Con los valores de la tabla 4.6 se obtuvo U = [completar], por lo que la restricción de que una vuelta del *super-loop* dure menos de 1 ms se cumple con un margen de *pendiente* µs.
+Como todas las tareas se ejecutan en cada vuelta de 1 ms, la ecuación se reduce a la suma de los WCET dividida por 1000 µs. Con los valores de la tabla 4.6, sin contar la grabación en Flash, la suma de los WCET es de 645 µs y se obtuvo el valor de la ecuación (4.2):
+
+$$U = \frac{645}{1000} \approx 0{,}65 \qquad (4.2)$$
+
+Este valor es conservador, porque los peores casos de las distintas tareas no ocurren en la misma vuelta: por ejemplo, `task_ble` interpreta un comando en una vuelta y `task_system` cambia de estado en la siguiente. Aun así, la restricción de que una vuelta del *super-loop* dure menos de 1 ms se cumple con un margen de unos 355 µs.
+
+La excepción es la vuelta en la que se graba la Flash, que dura unos 23,4 ms (U ≈ 23,4 en esa vuelta). Como el núcleo queda detenido, durante ese tiempo tampoco se atienden interrupciones: los *ticks* del *SysTick* que vencen mientras tanto quedan como uno solo pendiente, por lo que la base de tiempo se atrasa unos 22 ms en cada grabación, y un carácter que llegue por la UART en ese intervalo puede perderse. Como la grabación ocurre pocas veces y nunca en forma periódica, el efecto es despreciable para tiempos de cocción de minutos, pero es la razón por la que el requisito 9.2 quedó con limitaciones (tabla 4.8). La solución se plantea en la sección 5.3.
 
 ### 4.7 Medición y análisis de consumo
 
-El consumo se midió en las líneas de 3,3 V y 5 V con un miliamperímetro, y la forma de onda de la corriente con un osciloscopio sobre una resistencia *shunt*. Se midió sin y con el modo de bajo consumo (`APP_LOW_POWER`). Los resultados se presentan en la tabla 4.7.
+El consumo se midió con un multímetro en serie: la corriente del microcontrolador en el puente JP6 (IDD) de la Nucleo y la corriente total en la línea de 5 V. Se midió sin y con el modo de bajo consumo (`APP_LOW_POWER`). Como no se contó con un osciloscopio, la fracción de tiempo en que la CPU está activa se estimó con los tiempos de ejecución leídos con *Live Expressions* (sección 4.5). Los resultados se presentan en la tabla 4.7.
 
 <p align="center"><em>Tabla 4.7: Consumo medido.</em></p>
 
@@ -917,7 +924,9 @@ El consumo se midió en las líneas de 3,3 V y 5 V con un miliamperímetro, y la
 
 ### 4.8 Gestión de bajo consumo
 
-Se implementó el modo *Sleep* del Cortex-M3: al terminar cada vuelta del *super-loop*, el núcleo ejecuta `WFI` y queda detenido hasta la próxima interrupción (el *SysTick* de 1 ms, la UART o el ADC). Los periféricos siguen funcionando, por lo que el comportamiento del sistema no cambia. No se usaron los modos *Stop* o *Standby* porque el horno debe responder a los botones, a la app y al control de temperatura en todo momento. [pendiente de completar con lo medido en la sección 4.7]
+Se implementó el modo *Sleep* del Cortex-M3: al terminar cada vuelta del *super-loop*, el núcleo ejecuta `WFI` y queda detenido hasta la próxima interrupción (el *SysTick* de 1 ms, la UART o el ADC). Los periféricos siguen funcionando, por lo que el comportamiento del sistema no cambia. No se usaron los modos *Stop* o *Standby* porque el horno debe responder a los botones, a la app y al control de temperatura en todo momento.
+
+Según las mediciones de la sección 4.5, en una vuelta típica las tareas trabajan unos 57 µs, por lo que el núcleo pasa más del 94 % de cada milisegundo detenido en `WFI`. [completar con la diferencia de consumo medida en la sección 4.7]
 
 ### 4.9 Cumplimiento de requisitos
 
@@ -928,7 +937,7 @@ El estado final de cada requisito se presenta en la tabla 4.8, junto con el esta
 | ID | Requisito (resumido) | Avance (20/11) | Estado final | Observaciones |
 | :---: | :--- | :---: | :---: | :--- |
 | 1.1 | Medición periódica de temperatura con NTC por ADC | 🟢 | 🟢 | |
-| 1.2 | Potenciómetro para la luz interna | 🟡 | 🟢 | Solo luz (ver tabla 2.2). |
+| 1.2 | Potenciómetro para la luz interna | 🟡 | 🟡 | Implementado y probado en protoboard; no se incluyó en el PCB final (ver tabla 2.2). |
 | 2.1 | LCD con menú navegable | 🟢 | 🟢 | |
 | 2.2 | Pantalla de bienvenida y reposo | 🟢 | 🟢 | |
 | 2.3 | Temperatura actual y objetivo en el LCD | 🟢 | 🟢 | |
@@ -940,7 +949,7 @@ El estado final de cada requisito se presenta en la tabla 4.8, junto con el esta
 | 4.1 a 4.3 | LEDs IDLE, HEATING y SETPOINT OK | 🟢 | 🟢 | Unificados en un LED RGB. |
 | 4.4 | Titileo de LEDs ante falla | 🟡 | 🟢 | |
 | 5.1 | Resistencias con relés/MOSFETs | 🔴 | 🔴 | Reemplazadas por LEDs (ver subsección 3.2.5). |
-| 5.2 | Luz interna por PWM | 🟡 | 🟢 | |
+| 5.2 | Luz interna por PWM | 🟡 | 🟡 | Implementado y probado en protoboard; no se incluyó en el PCB final. |
 | 6.1 | Melodía al confirmar o iniciar | 🟡 | 🟢 | |
 | 6.2 | Patrón repetitivo al terminar | 🟢 | 🟢 | |
 | 6.3 | Tono continuo ante falla | 🟡 | 🟢 | |
@@ -952,7 +961,7 @@ El estado final de cada requisito se presenta en la tabla 4.8, junto con el esta
 | 8.1 | Recetas en memoria no volátil | 🟢 | 🟢 | Flash interna. |
 | 8.2 | Recuperación de la configuración al iniciar | 🟢 | 🟢 | |
 | 9.1 | *Bare metal*, *super-loop* | 🟢 | 🟢 | |
-| 9.2 | *Tick* de 1 ms, tareas no bloqueantes | 🟢 | 🟡 | Salvo el borrado de página de Flash (ver sección 4.6). |
+| 9.2 | *Tick* de 1 ms, tareas no bloqueantes | 🟢 | 🟡 | Salvo la grabación de la Flash, que bloquea unos 23 ms (ver secciones 4.5 y 4.6). |
 | 9.3 | Máquinas de estado | 🟢 | 🟢 | |
 
 <p align="center"><em>Tabla 4.9: Referencia de estados.</em></p>
@@ -994,8 +1003,9 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 | Simulación en PC | [`tdse-tf_horno/test_pc/`](tdse-tf_horno/test_pc) |
 | Esquema eléctrico | `imagenes/memoria/esquema_electrico.png` |
 | Diseño del PCB (imágenes) | `imagenes/memoria/pcb_kicad_*.jpeg` |
+| Fuentes de las figuras 3.6 y 3.7 (Graphviz) | `imagenes/memoria/fuentes/` |
 | Proyecto de KiCad (esquemático y PCB) | [`hardware/kicad/Placa`](hardware/kicad/Placa) |
-| Video | [[Carpeta](https://drive.google.com/drive/folders/1ZyYUTGAAnOTyrctYwx_wdTOUeB4koOtX) |
+| Video del funcionamiento sobre el PCB | [completar: link al video] |
 
 ---
 
@@ -1007,8 +1017,9 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 - El *firmware* respetó la arquitectura de la materia: *bare metal*, ejecutivo cíclico con *tick* de 1 ms, tareas no bloqueantes comunicadas por eventos y máquinas de estado.
 - Se reutilizó y amplió el código de los TP3 y TP4, lo que redujo el tiempo de desarrollo y los errores.
 - La simulación en PC permitió validar la lógica antes de tener el *hardware* armado.
-- Se diseñó en KiCad un PCB propio para el prototipo final, que reemplaza el cableado de prueba.
-- [completar: resultado de U, consumo y funcionamiento sobre el PCB soldado]
+- Se diseñó en KiCad un PCB propio para el prototipo final, que reemplaza el cableado de prueba. Se fabricó, se soldó y el sistema completo funcionó sobre él.
+- Sobre el PCB, el *firmware* ocupa el 34,6 % de la Flash y el 17,5 % de la RAM, y el factor de uso de la CPU es de 0,65 en el peor caso sin contar la grabación de la Flash, la única operación que supera el *tick* de 1 ms.
+- [completar: consumo con y sin bajo consumo]
 
 ### 5.2 Lecciones aprendidas
 
@@ -1025,6 +1036,8 @@ La comparación del trabajo con los productos de la sección 1.3 se presenta en 
 - Gestionar los tiempos requeridos para cada paso del proyecto.
 - Probar componentes antes de conectar al circuito principal (compramos un buzzer que vino fallado, debimos revisar todo el código y finalmente era el periférico que no funcionaba).
 - Tomar nota del conexionado y registrarlo de manera prolija para que sea reproducible entre pruebas.
+- Antes de fabricar un PCB, comparar su lista de conexiones con la asignación de pines del *firmware* y con el *pinout* de la placa de desarrollo. Esa revisión encontró tres errores antes de fabricar, pero dos (la NTC y el cruce TX/RX del HM-10) recién aparecieron con la placa armada.
+- Diseñar los casos de prueba teniendo en cuenta las condiciones de cada función: la alarma relativa no se podía probar con un objetivo por debajo de la temperatura ambiente.
 
 
 ### 5.3 Próximos pasos
@@ -1035,7 +1048,7 @@ Si realmente se fuera a implementar un prototipo real para salir al mercado, se 
 - Reemplazar la NTC por una termocupla tipo K con MAX6675 por SPI, para superar los 250 °C.
 - Desarrollar una app propia (por ejemplo, en MIT App Inventor) con interfaz gráfica.
 - Implementar recetas por etapas (distinta temperatura y fuente de calor en cada tramo).
-- Reemplazar la escritura en Flash por un esquema que no bloquee (escritura por partes o EEPROM externa por interrupción).
+- Evitar el bloqueo de la grabación en Flash: ejecutar desde RAM la rutina de grabación y las interrupciones (con la tabla de vectores en RAM), para no perder *ticks* ni caracteres de la UART, o usar una EEPROM externa manejada por interrupción.
 
 ---
 
@@ -1054,7 +1067,7 @@ Durante el trabajo se usó Claude (Anthropic) como asistente. Todo lo generado s
 | :--- | :--- |
 | Del Cioppo, Matías | Se utilizó Gemini para investigar modelos exactos comparables con el prototipo a desarrollar. Además de asistencia con la creación del diagrama de bloques realizado en python con graphviz. Finalmente se usó para determinar que tipo de buzzer y sensor térmico convenían comprar para la aplicación pensada (además de la consulta a los docentes del curso).|
 | Ferrua, Luciano Andrés | Por el momento, nada extra a los usos comunes del grupo. |
-| Franco, Lautaro Ignacio | Diseño e implementación de la alarma de temperatura relativa al objetivo, y su verificación en la simulación. |
+| Franco, Lautaro Ignacio | Diseño e implementación de la alarma de temperatura relativa al objetivo, y su verificación en la simulación. Revisión del diseño del PCB contra la asignación de pines del *firmware*, y diagnóstico de las fallas de la primera prueba sobre el PCB (NTC, HM-10 y LEDs de las cargas). |
 
 Todos los usos descriptos previamente fueron revisados y corregidos manualmente por los estudiantes para garantizar que el trabajo final cumpla con los requisitos de la materia.
 
